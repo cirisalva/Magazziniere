@@ -1,0 +1,1894 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141820">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Magazziniere">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Magazziniere – Mansioni</title>
+<style>
+:root{--bg:#0f1319;--card:#171d26;--card2:#202834;--text:#f5f7fa;--muted:#aab3bf;--accent:#f5a623;--ok:#35c46a;--bad:#ef5350;--blue:#1f8ee8;--line:#2d3744}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:20;background:rgba(15,19,25,.96);backdrop-filter:blur(10px);padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;max-width:1050px;margin:auto}
+.avatar{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid var(--accent)}
+.title{flex:1;min-width:0}
+h1{font-size:18px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--muted);line-height:1.35}
+.clock{font-size:16px;font-weight:900;text-align:right}
+.headerButtons{display:flex;gap:6px;margin-top:7px;max-width:1050px;margin-left:auto;margin-right:auto}
+main{max-width:1050px;margin:auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+.tabs{display:flex;overflow-x:auto;gap:7px;padding-bottom:8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 11px;font-weight:800;font-size:12px}
+.tab.active{background:var(--accent);color:#111;border-color:var(--accent)}
+.panel{display:none} .panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2,.card h3{margin:0 0 8px}
+button{border:0;border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;cursor:pointer}
+.primary{background:var(--accent);color:#111}
+.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.success{background:var(--ok);color:#08150d}
+.danger{background:var(--bad);color:white}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{width:100%;background:#0d1117;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+.task{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:0}
+.task input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok)}
+.progressWrap{height:12px;background:var(--card2);border-radius:999px;overflow:hidden;margin-top:8px}
+.progress{height:100%;width:0;background:var(--ok);transition:.2s}
+.bigNumber{font-size:34px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dutyCard{padding:0;overflow:hidden}
+.dutyCard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.dutyPad{padding:12px}
+.warning{border-left:4px solid var(--accent)}
+.resultBox{background:#0d1117;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:54px;white-space:pre-wrap}
+.shift{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.shift:last-child{border-bottom:0}
+.quizMeta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.quizOption{width:100%;text-align:left;margin:5px 0;background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.quizOption.correct{outline:2px solid var(--ok);background:#153222}
+.quizOption.wrong{outline:2px solid var(--bad);background:#3b1c20}
+.explain{margin-top:10px;padding:11px;border-radius:12px;background:#101820;border-left:4px solid var(--blue);display:none}
+.pill{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 9px;font-size:12px;margin:3px}
+video.scan{width:100%;max-height:300px;background:#000;border-radius:14px}
+.counter{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card2);padding:12px;border-radius:12px;text-align:center}
+.stat b{font-size:22px;display:block}
+.small{font-size:11px;color:var(--muted)}
+.favBtn{float:right;background:transparent;color:#ffd54f;border:1px solid var(--line);padding:6px 9px;font-size:18px;line-height:1}
+.favBtn.active{background:#463a12}
+.favoriteItem{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);margin-bottom:8px}
+.reportStatus{font-size:12px;color:var(--muted);margin-top:8px}
+.statsList{max-height:300px;overflow:auto}
+.scanHero{display:flex;gap:14px;align-items:center;border-radius:14px;padding:12px;margin-top:10px;border:1px solid var(--line);border-left-width:6px;background:#0d1117}
+.scanHero img{width:92px;height:112px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:none}
+.scanHero .heroName{font-size:28px;font-weight:900;line-height:1.05;margin:3px 0}
+.scanHero.product,.scanResultProduct{border-left:6px solid #35c46a;background:#10251a}
+.scanHero.shelf,.scanResultShelf{border-left:6px solid #1f8ee8;background:#102033}
+.scanHero.pallet,.scanResultPallet{border-left:6px solid #f5a623;background:#30230d}
+.scanHero.package,.scanResultPackage{border-left:6px solid #a855f7;background:#24152f}
+.scanHero.unknown,.scanResultUnknown{border-left:6px solid #7b8794;background:#151a21}
+.itemPresetBtn.productBtn{background:#173c26;border-color:#35c46a}
+.itemPresetBtn.shelfBtn{background:#142c4b;border-color:#1f8ee8}
+.itemPresetBtn.palletBtn{background:#4a3410;border-color:#f5a623}
+.itemPresetBtn.packageBtn{background:#382047;border-color:#a855f7}
+.visualScanGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.visualScanCard{background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.visualScanCard img{width:100%;height:170px;object-fit:cover;display:block}
+.visualScanCard .pad{padding:10px}
+.catalogItem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.catalogItem:last-child{border-bottom:0}
+
+.visionBox{border-left:6px solid #35c46a;background:#10251a}
+.visionPredictions{display:grid;gap:6px;margin-top:8px}
+.visionPred{display:flex;justify-content:space-between;gap:8px;background:#0d1117;border:1px solid var(--line);padding:8px 10px;border-radius:10px}
+.aiButton{background:#173c26;color:#fff;border:1px solid #35c46a}
+.scanDiagnostic{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.45}
+
+.scanHistoryControls{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.scanHistoryRow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.scanHistoryRow:last-child{border-bottom:0}
+.scanHistoryMeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.scanTag{display:inline-block;border-radius:999px;padding:3px 7px;font-size:10px;font-weight:800;border:1px solid var(--line)}
+.scanTag.product{background:#173c26;border-color:#35c46a;color:#b7f7cb}
+.scanTag.shelf{background:#142c4b;border-color:#1f8ee8;color:#b7dcff}
+.scanTag.pallet{background:#4a3410;border-color:#f5a623;color:#ffe0a6}
+.scanTag.package{background:#382047;border-color:#a855f7;color:#e9c8ff}
+.scanTag.unknown{background:#252b33;color:#d6dce3}
+.scanSearchHit{padding:10px;border:1px solid var(--line);border-radius:12px;background:#0d1117;margin-top:8px}
+.errorHelpBtn{width:100%;text-align:left;margin-top:7px}
+@media(min-width:700px){.scanHistoryControls{grid-template-columns:2fr 1fr 1fr}}
+@media(min-width:760px){.visualScanGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))} h1{font-size:21px}}
+@media(min-width:1100px){main{max-width:1180px}.top,.headerButtons{max-width:1180px}.tabs{justify-content:flex-start}.card{padding:16px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.videoWrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line);margin-top:10px}
+.videoWrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.videoStep{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.videoStep:last-child{border-bottom:0}
+.videoStep .num{width:36px;height:36px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-weight:900;color:var(--accent)}
+.videoLink{display:inline-block;text-decoration:none;border-radius:12px;padding:10px 12px;font-weight:800;background:var(--card2);color:var(--text);border:1px solid var(--line)}
+
+.virtualStage{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#152130,#0f161f);margin-top:10px}
+.virtualFloor{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(180deg,#2a3139,#171c22)}
+.virtualRack{position:absolute;top:16%;bottom:30%;width:13%;border:3px solid #65707c;border-radius:8px;background:repeating-linear-gradient(180deg,#2f3943 0 8px,#111820 8px 44px)}
+.virtualRack.r1{left:4%}.virtualRack.r2{left:23%}.virtualRack.r3{right:23%}.virtualRack.r4{right:4%}
+.virtualStation{position:absolute;bottom:10%;width:15%;height:18%;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-size:10px;font-weight:900;padding:4px}
+.virtualStation.s1{left:2%}.virtualStation.s2{left:22%}.virtualStation.s3{left:42%}.virtualStation.s4{left:62%}.virtualStation.s5{left:82%}
+.virtualAvatar{position:absolute;left:6%;bottom:25%;width:76px;height:76px;border-radius:50%;object-fit:cover;border:4px solid var(--accent);box-shadow:0 8px 24px #0008;transition:left .8s ease,transform .35s ease;z-index:4;background:#222}
+.virtualAvatar.work{transform:scale(1.06)}
+.virtualBubble{position:absolute;left:4%;top:4%;right:4%;padding:10px 12px;background:#0d1117dd;border:1px solid var(--line);border-radius:12px;z-index:5}
+.virtualBubble b{display:block;font-size:18px;margin-bottom:3px}
+.virtualProgress{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin-top:10px}
+.virtualProgress>div{height:100%;width:0;background:var(--accent);transition:.4s}
+.virtualSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.virtualStepBtn{padding:8px 6px;font-size:11px;background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.virtualStepBtn.active{background:var(--accent);color:#111;border-color:var(--accent)}
+@media(min-width:760px){.virtualAvatar{width:92px;height:92px}.virtualStation{font-size:12px}.virtualSteps{grid-template-columns:repeat(6,1fr)}}
+
+.copierGuide{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);background:#fff;margin-top:12px}
+.copierGrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.copierStep{display:grid;grid-template-columns:42px 1fr;gap:10px;align-items:start;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.copierStep .num{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#111;display:grid;place-items:center;font-weight:900}
+.copierWarn{margin-top:12px;padding:12px;border:1px solid #f59e0b55;background:#f59e0b18;border-radius:14px}
+@media(min-width:760px){.copierGrid{grid-template-columns:repeat(2,1fr)}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img class="avatar" src="profilo.jpg" alt="Foto profilo">
+    <div class="title">
+      <h1>📦 Magazziniere – Mansioni</h1>
+      <div class="sub">Guida personale non ufficiale • Android • iPhone/iPad • PC</div>
+    </div>
+    <div>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="sub" id="dateNow" style="text-align:right">--/--/----</div>
+    </div>
+  </div>
+  <div class="headerButtons">
+    <button class="primary" id="refreshApp">🔄 Aggiorna app</button>
+    <button class="secondary" id="notifyBtn">🔔 Notifiche</button>
+    <button class="secondary" id="installBtn">💻 Installa app</button>
+    <span class="sub" id="refreshStatus" style="align-self:center">v21.0 • Fotocopiatrice • Video reale + simulazione virtuale • Scanner AI • Voce • Quiz • PDF</span>
+  </div>
+</header>
+
+<main>
+<div class="tabs">
+  <button class="tab active" data-tab="oggi">✅ Oggi</button>
+  <button class="tab" data-tab="mansioni">🖼️ Mansioni</button>
+  <button class="tab" data-tab="quiz">🎓 Quiz</button>
+  <button class="tab" data-tab="scanner">📷 Barcode</button>
+  <button class="tab" data-tab="turno">⏱️ Turno</button>
+  <button class="tab" data-tab="pause">☕ Pause</button>
+  <button class="tab" data-tab="calendario">📅 Turni</button>
+  <button class="tab" data-tab="sicurezza">🦺 Sicurezza</button>
+  <button class="tab" data-tab="video">🎬 Video</button>
+  <button class="tab" data-tab="assistente">🎙️ Assistente</button>
+  <button class="tab" data-tab="pc">💻 PC</button>
+  <button class="tab" data-tab="fotocopiatrice">🖨️ Fotocopiatrice</button>
+  <button class="tab" data-tab="preferiti">⭐ Preferiti</button>
+  <button class="tab" data-tab="note">📝 Note</button>
+</div>
+
+<section id="oggi" class="panel active">
+  <div class="card">
+    <h2>Checklist del turno</h2>
+    <div id="todayTasks"></div>
+    <div class="progressWrap"><div class="progress" id="progress"></div></div>
+    <div class="sub" id="progressText" style="margin-top:7px">0% completato</div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="resetDay">🔄 Nuovo turno</button>
+      <button class="secondary" id="completeAll">✅ Completa tutto</button>
+    </div>
+  </div>
+
+  
+  <div class="card">
+    <h2>💻 Anche su PC</h2>
+    <div class="sub">
+      Puoi usare la stessa app su Windows, macOS e computer compatibili.
+      Su Chrome o Edge, apri il sito e usa il pulsante <b>💻 Installa app</b>
+      quando disponibile.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Contatore personale</h2>
+    <div class="statGrid">
+      <div class="stat"><b id="piecesCount">0</b><span class="small">Pezzi</span></div>
+      <div class="stat"><b id="packagesCount">0</b><span class="small">Pacchi</span></div>
+      <div class="stat"><b id="scanCount">0</b><span class="small">Barcode</span></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary" data-counter="pieces" data-delta="1">+1 pezzo</button>
+      <button class="secondary" data-counter="pieces" data-delta="-1">−1 pezzo</button>
+      <button class="secondary" data-counter="packages" data-delta="1">+1 pacco</button>
+      <button class="secondary" data-counter="packages" data-delta="-1">−1 pacco</button>
+      <button class="danger" id="resetCounters">Azzera</button>
+      <button class="primary" id="exportShiftPdf">📄 Esporta PDF turno</button>
+    </div>
+    <div id="reportStatus" class="reportStatus"></div>
+  </div>
+  <div class="card">
+    <h3>🖼️ Immagini visive scanner</h3>
+    <div class="sub">Esempi visivi rapidi per capire cosa potresti avere davanti quando usi lo scanner.</div>
+    <div class="task" style="margin-top:10px"><div style="font-size:28px">🥛</div><div><b>Prodotto</b><div class="sub">Esempio visivo: latte, acqua, detersivo, pasta, shampoo, cuffie o libro. Di solito scansiona il barcode del singolo articolo.</div></div></div>
+    <div class="task"><div style="font-size:28px">🗂️</div><div><b>Scaffale / ubicazione</b><div class="sub">Esempio visivo: etichetta attaccata allo scaffale, al bin o alla posizione. Può avere codici come A12-B-03 o BIN-7D-21.</div></div></div>
+    <div class="task"><div style="font-size:28px">🪵</div><div><b>Pancale / pallet</b><div class="sub">Esempio visivo: etichetta su pancale, tote o contenitore. Serve a identificare l'unità di carico.</div></div></div>
+    <div class="task"><div style="font-size:28px">📦</div><div><b>Pacco / etichetta spedizione</b><div class="sub">Esempio visivo: etichetta applicata sul pacco, sul reso o sulla spedizione in uscita.</div></div></div>
+  </div>
+  <div class="card">
+    <h3>🤖 Riconoscimento automatico del tipo</h3>
+    <div class="sub">L'app prova a capire automaticamente se il codice sembra un <b>prodotto</b>, uno <b>scaffale/ubicazione</b>, un <b>pancale</b> o un <b>pacco/etichetta</b>.</div>
+    <div class="task" style="margin-top:10px"><div>✅</div><div><b>Esempi riconosciuti</b><div class="sub">PROD-LATTE-001 → prodotto • UBI-A12-B-03 → scaffale • PAL-00458 → pancale • PACCO-TRK-7781 → etichetta/pacco.</div></div></div>
+    <div class="resultBox">Se il formato non è chiaro, l'app mostrerà “codice generico / da verificare”. In quel caso conta sempre la schermata del dispositivo reale.</div>
+  </div>
+  <div class="card">
+    <h3>🧠 Quiz solo scanner</h3>
+    <div class="sub">Ripassa solo l'uso dello scanner, i tipi di codici e l'ordine prodotto/scaffale.</div>
+    <div class="resultBox" id="scannerQuizQuestion" style="margin-top:10px">Premi “Nuova domanda”.</div>
+    <div class="row" id="scannerQuizOptions" style="margin-top:10px"></div>
+    <div class="resultBox" id="scannerQuizFeedback" style="margin-top:10px">Qui vedrai la spiegazione della risposta.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary" id="refreshScannerQuiz">🔄 Nuova domanda</button>
+      <button class="secondary" id="nextScannerQuiz">➡️ Avanti</button>
+    </div>
+    <div class="sub" id="scannerQuizStats" style="margin-top:8px">Punteggio quiz scanner: 0/0</div>
+  </div>
+</section>
+
+<section id="mansioni" class="panel">
+  <div class="card warning">
+    <h2>🖼️ Mansioni con immagini</h2>
+    <div class="sub">Le immagini sono illustrative. Le procedure ufficiali e le istruzioni del responsabile hanno sempre la precedenza.</div>
+  </div>
+  <div class="grid">
+    <div class="card dutyCard"><img src="mansione-ricezione.svg" alt="Ricezione merce"><div class="dutyPad"><b>📥 Ricezione merce</b><div class="sub">Controllo colli, quantità, condizioni ed eventuali anomalie.</div></div></div>
+    <div class="card dutyCard"><img src="mansione-stow.svg" alt="Stow stoccaggio"><div class="dutyPad"><b>🏷️ Stow / Stoccaggio</b><div class="sub">Posizionamento articoli nelle ubicazioni indicate dal sistema.</div></div></div>
+    <div class="card dutyCard"><img src="mansione-picking.svg" alt="Picking"><div class="dutyPad"><b>🛒 Picking</b><div class="sub">Prelievo articoli seguendo ubicazione, codice e quantità.</div></div></div>
+    <div class="card dutyCard"><img src="mansione-packing.svg" alt="Packing"><div class="dutyPad"><b>📦 Packing</b><div class="sub">Controllo ordine, imballaggio, protezione ed etichetta.</div></div></div>
+    <div class="card dutyCard"><img src="mansione-smistamento.svg" alt="Smistamento"><div class="dutyPad"><b>🔀 Smistamento</b><div class="sub">Separazione pacchi per destinazione, area o fase di lavorazione.</div></div></div>
+    <div class="card dutyCard"><img src="mansione-scanner.svg" alt="Scanner"><div class="dutyPad"><b>📱 Scanner</b><div class="sub">Lettura barcode, ubicazioni, quantità e conferme.</div></div></div>
+    <div class="card dutyCard"><img src="mansione-qualita.svg" alt="Controllo qualità"><div class="dutyPad"><b>🔍 Controllo qualità</b><div class="sub">Verifica danni, etichette, quantità e incoerenze.</div></div></div>
+    <div class="card dutyCard"><img src="mansione-sicurezza.svg" alt="Sicurezza"><div class="dutyPad"><b>🦺 Sicurezza</b><div class="sub">DPI, vie di passaggio libere e segnalazione dei rischi.</div></div></div>
+  </div>
+
+  <div class="card warning">
+    <h2>🧭 Esempi pratici di processo</h2>
+    <div class="sub">Regola principale: <b>segui sempre l'ordine mostrato dallo scanner/dispositivo</b>. Gli esempi sotto sono generali e possono cambiare in base alla postazione.</div>
+    <div style="margin-top:8px">
+      <span class="pill">Picking / Prelievo</span>
+      <span class="pill">Stow / Stoccaggio</span>
+      <span class="pill">Scanner</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🛒 Esempio Picking / Prelievo</h3>
+    <div class="sub">Domanda comune: <b>prima si scannerizza lo scaffale o il prodotto?</b></div>
+    <div class="task"><div>1️⃣</div><div><b>Leggi il dispositivo</b><div class="sub">Lo scanner indica la corsia o l'ubicazione da raggiungere.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Raggiungi lo scaffale / bin</b><div class="sub">Controlla che l'ubicazione sia quella richiesta.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Ordine tipico</b><div class="sub">In molti esempi di picking si verifica o si scansiona <b>prima l'ubicazione / scaffale</b> e poi <b>il prodotto</b> o la quantità richiesta.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Prelieva la quantità corretta</b><div class="sub">Controlla articolo, quantità e eventuale mismatch.</div></div></div>
+    <div class="task"><div>5️⃣</div><div><b>Conferma il passaggio</b><div class="sub">Metti il prodotto nel contenitore/tote previsto e conferma sul dispositivo.</div></div></div>
+    <div class="resultBox" style="margin-top:10px">✅ Regola rapida picking: spesso <b>scaffale / ubicazione prima</b> e <b>prodotto dopo</b>. Se lo scanner richiede un ordine diverso, segui lo scanner.</div>
+  </div>
+
+  <div class="card">
+    <h3>🏷️ Esempio Stow / Stoccaggio</h3>
+    <div class="sub">Domanda comune: <b>prima si scannerizza il prodotto o lo scaffale?</b></div>
+    <div class="task"><div>1️⃣</div><div><b>Prendi l'articolo dal contenitore</b><div class="sub">Verifica che il prodotto corrisponda a quello da stoccare.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Ordine tipico</b><div class="sub">In molti esempi di stow si scansiona <b>prima il prodotto</b> e poi <b>l'ubicazione / scaffale</b> dove verrà posizionato.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Scegli una posizione adatta</b><div class="sub">L'articolo deve entrare in modo stabile, sicuro e accessibile.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Scansiona l'ubicazione</b><div class="sub">Conferma che lo scaffale o il bin siano quelli indicati o consentiti dal sistema.</div></div></div>
+    <div class="task"><div>5️⃣</div><div><b>Posiziona e conferma</b><div class="sub">Metti il prodotto senza forzare e completa la conferma sul dispositivo.</div></div></div>
+    <div class="resultBox" style="margin-top:10px">✅ Regola rapida stow: spesso <b>prodotto prima</b> e <b>scaffale / ubicazione dopo</b>. Se il dispositivo mostra un altro flusso, segui quello.</div>
+  </div>
+
+  <div class="card">
+    <h3>📦 Packing passo per passo</h3>
+    <div class="sub">Esempio generale: il flusso reale può cambiare in base alla postazione e alle istruzioni del dispositivo.</div>
+    <div class="task"><div>1️⃣</div><div><b>Leggi l'ordine sul dispositivo</b><div class="sub">Controlla quali articoli devono essere imballati.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Verifica articoli e quantità</b><div class="sub">Controlla che il contenuto corrisponda all'ordine prima di chiudere il pacco.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Scegli l'imballaggio adatto</b><div class="sub">Usa scatola, busta o materiale previsto dalla procedura della postazione.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Proteggi il contenuto</b><div class="sub">Evita movimenti eccessivi e proteggi gli articoli fragili secondo le regole previste.</div></div></div>
+    <div class="task"><div>5️⃣</div><div><b>Chiudi e applica l'etichetta</b><div class="sub">L'etichetta deve rimanere leggibile e il barcode non deve essere coperto o piegato.</div></div></div>
+    <div class="task"><div>6️⃣</div><div><b>Conferma sul dispositivo</b><div class="sub">Completa il passaggio richiesto prima di passare al pacco successivo.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>📥 Ricezione merce passo per passo</h3>
+    <div class="sub">Esempio generale per il controllo della merce in entrata.</div>
+    <div class="task"><div>1️⃣</div><div><b>Identifica il collo o il carico</b><div class="sub">Leggi etichetta, codice o indicazione sul dispositivo.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Controlla le condizioni</b><div class="sub">Verifica se il collo è integro, aperto, bagnato o danneggiato.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Controlla quantità e corrispondenza</b><div class="sub">Confronta ciò che hai davanti con quanto previsto dal sistema o dalla procedura.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Scansiona quando richiesto</b><div class="sub">Segui l'ordine mostrato dal dispositivo per articolo, collo o ubicazione.</div></div></div>
+    <div class="task"><div>5️⃣</div><div><b>Segnala le anomalie</b><div class="sub">Danni, quantità diverse o codici non coerenti vanno gestiti con la procedura prevista.</div></div></div>
+    <div class="task"><div>6️⃣</div><div><b>Conferma e instrada</b><div class="sub">Completa il passaggio e sposta la merce nell'area indicata in sicurezza.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>🔀 Smistamento passo per passo</h3>
+    <div class="sub">Esempio generale per separare pacchi o articoli per destinazione o area.</div>
+    <div class="task"><div>1️⃣</div><div><b>Leggi o scansiona il codice</b><div class="sub">Identifica correttamente il pacco prima di spostarlo.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Leggi la destinazione</b><div class="sub">Controlla la corsia, il contenitore, l'area o la destinazione indicata.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Metti il pacco nella zona corretta</b><div class="sub">Evita di affidarti solo al colore o alla posizione dei pacchi vicini.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Conferma il passaggio</b><div class="sub">Se il dispositivo richiede una scansione finale, eseguila prima di procedere.</div></div></div>
+    <div class="task"><div>5️⃣</div><div><b>Gestisci le eccezioni</b><div class="sub">Etichette illeggibili o destinazioni non riconosciute vanno segnalate secondo procedura.</div></div></div>
+  </div>
+
+  <div class="card warning">
+    <h3>⚠️ Errori comuni e cosa fare</h3>
+    <div class="task"><div>❌</div><div><b>Barcode non letto</b><div class="sub">Controlla che sia visibile e non piegato; riprova dalla giusta distanza. Se non funziona, usa la procedura prevista o chiedi supporto.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Prodotto diverso da quello richiesto</b><div class="sub">Non confermare. Ricontrolla codice e ubicazione e gestisci il mismatch secondo procedura.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Ubicazione vuota</b><div class="sub">Non sostituire l'articolo con uno simile. Segui il flusso previsto per mancanza o ubicazione vuota.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Quantità diversa</b><div class="sub">Riconta e non modificare il dato a memoria. Usa la procedura per discrepanza quantità.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Merce danneggiata</b><div class="sub">Non ignorarla: separala o segnalala come previsto dalla procedura della postazione.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Etichetta illeggibile</b><div class="sub">Non inventare una destinazione. Segui il flusso previsto per ristampa, verifica o assistenza.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Non ricordi l'ordine delle scansioni</b><div class="sub">Guarda la schermata dello scanner: il dispositivo indica quale codice leggere per primo.</div></div></div>
+  </div>
+</section>
+
+<section id="quiz" class="panel">
+  <div class="card">
+    <h2>🎓 Quiz formazione</h2>
+    <div class="row">
+      <select id="quizCategory" style="flex:1;min-width:150px">
+        <option value="Tutte">Tutte le categorie</option>
+        <option>Generale</option><option>PC</option><option>Sicurezza</option><option>Picking</option><option>Stow</option><option>Packing</option><option>Smistamento</option><option>Ricezione</option><option>Scanner</option><option>Qualità</option>
+      </select>
+      <select id="quizLevel" style="flex:1;min-width:130px">
+        <option value="Tutti">Tutti i livelli</option>
+        <option>Facile</option><option>Medio</option><option>Difficile</option>
+      </select>
+    </div>
+
+    <div class="row" style="margin-top:9px">
+      <button class="primary" id="refreshQuiz">🔄 Aggiorna quiz</button>
+      <button class="secondary" id="nextQuiz">➡️ Prossima</button>
+      <button class="secondary" id="restartQuiz">↩️ Ricomincia</button>
+    </div>
+
+    <div class="quizMeta" style="margin-top:12px">
+      <span id="quizPosition">Domanda 1/10</span>
+      <span>⏳ <b id="quizTimer">30</b>s</span>
+      <span id="quizScore">Punti 0/0</span>
+    </div>
+
+    <div class="progressWrap"><div class="progress" id="quizProgress"></div></div>
+
+    <div id="quizBox" style="margin-top:12px"></div>
+    <div class="explain" id="quizExplain"></div>
+
+    <div class="card" id="quizFinal" style="display:none;margin-top:12px;background:var(--card2)">
+      <h3>🏁 Quiz completato</h3>
+      <div class="bigNumber" id="quizFinalScore">0/10</div>
+      <div class="sub" id="quizFinalText"></div>
+      <button class="primary" id="newQuizAfterFinal" style="margin-top:10px">🔄 Nuove domande</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>📊 Statistiche quiz</h3>
+      <div class="statGrid">
+        <div class="stat"><b id="quizStatsCount">0</b><span class="small">Quiz fatti</span></div>
+        <div class="stat"><b id="quizStatsAvg">0%</b><span class="small">Media</span></div>
+        <div class="stat"><b id="quizStatsBest">0%</b><span class="small">Migliore</span></div>
+      </div>
+      <div id="quizStatsList" class="statsList sub" style="margin-top:10px">Nessun quiz completato.</div>
+      <button class="danger" id="clearQuizStats" style="margin-top:10px">🗑️ Azzera statistiche</button>
+    </div>
+  </div>
+</section>
+
+<section id="scanner" class="panel">
+  <div class="card">
+    <h2>📷 Scanner barcode</h2>
+    <div class="sub">Usa la fotocamera quando il browser supporta la lettura automatica barcode. In alternativa inserisci il codice manualmente.</div>
+    <video id="scanVideo" class="scan" playsinline muted style="margin-top:10px"></video>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="startScan">📷 Avvia</button>
+      <button class="secondary" id="stopScan">⏹️ Ferma</button>
+    </div>
+    <div class="resultBox" id="scanResult" style="margin-top:10px">Nessun codice letto.</div>
+    <input id="manualBarcode" placeholder="Inserisci codice manualmente" style="margin-top:10px">
+    <input id="scanItemName" placeholder="Nome facoltativo: es. Latte, Scatolo biscotti, Scaffale A12, Pallet 03" style="margin-top:10px">
+    <div class="sub" id="selectedScanObject" style="margin-top:8px">Oggetto rapido selezionato: nessuno</div>
+    <div class="row" style="margin-top:8px">
+      <button class="secondary itemPresetBtn productBtn" data-kind="Prodotto" data-item="Latte">🥛 Latte</button>
+      <button class="secondary itemPresetBtn productBtn" data-kind="Prodotto" data-item="Scatolo">📦 Scatolo</button>
+      <button class="secondary itemPresetBtn shelfBtn" data-kind="Scaffale / ubicazione" data-item="Scaffale">🗂️ Scaffale</button>
+      <button class="secondary itemPresetBtn palletBtn" data-kind="Pancale / pallet / collo" data-item="Pallet">🪵 Pallet</button>
+      <button class="secondary itemPresetBtn packageBtn" data-kind="Etichetta / pacco" data-item="Pacco">🏷️ Pacco</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="secondary" id="saveBarcode">💾 Salva codice</button>
+      <button class="secondary" id="rememberLastItem">🧠 Ricorda nome ultimo codice</button>
+    </div>
+    <div class="sub" id="scanStatus" style="margin-top:8px"></div>
+    <div class="resultBox scanResultUnknown" id="scanTypeResult" style="margin-top:10px">Tipo non rilevato ancora. Scansiona o inserisci un codice per vedere il riconoscimento automatico, ad esempio se è <b>latte</b>, <b>scatolo</b>, <b>scaffale</b> o <b>pallet</b>.</div>
+    <div class="scanHero unknown" id="scanObjectHero">
+      <img id="scanObjectImage" alt="Oggetto scansionato">
+      <div>
+        <div class="small">Hai scansionato:</div>
+        <div class="heroName" id="scanObjectName">Nessun oggetto</div>
+        <div class="sub" id="scanObjectType">In attesa di scansione</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="toggleScanVoice">🔊 Voce scanner: attiva</button>
+      <button class="secondary" id="speakLastScan">🗣️ Ripeti voce</button>
+    </div>
+    <div class="sub" style="margin-top:6px">Esempio voce: “Hai scansionato latte”.</div>
+    <div class="card visionBox" style="margin-top:12px;margin-bottom:0">
+      <h3>👁️ Riconoscimento oggetto con fotocamera</h3>
+      <div class="sub">Questo pulsante prova a riconoscere <b>visivamente</b> ciò che inquadri, oltre al barcode. Il risultato è indicativo e può sbagliare.</div>
+      <div class="row" style="margin-top:10px">
+        <button class="aiButton" id="recognizeVisualObject">👁️ Riconosci oggetto</button>
+        <button class="secondary" id="useVisualForLastCode">🧠 Associa al barcode</button>
+      </div>
+      <div id="visualRecognitionResult" class="resultBox" style="margin-top:10px">Avvia la fotocamera, inquadra l'oggetto e premi “Riconosci oggetto”.</div>
+      <div id="visualPredictionList" class="visionPredictions"></div>
+      <canvas id="visionCanvas" width="224" height="224" style="display:none"></canvas>
+      <div class="scanDiagnostic" id="scanDiagnostic">Diagnostica: barcode pronto. Il riconoscimento visivo richiede Internet al primo caricamento.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🕘 Cronologia scanner ordinata</h3>
+    <div class="sub">Cerca, filtra e ordina ciò che hai scansionato.</div>
+    <div class="scanHistoryControls">
+      <input id="scanHistorySearch" placeholder="Cerca codice o nome: es. latte, 8055..., scaffale">
+      <select id="scanHistoryFilter">
+        <option value="all">Tutti i tipi</option>
+        <option value="product">Prodotti</option>
+        <option value="shelf">Scaffali</option>
+        <option value="pallet">Pallet / colli</option>
+        <option value="package">Pacchi / etichette</option>
+      </select>
+      <select id="scanHistorySort">
+        <option value="newest">Più recenti</option>
+        <option value="oldest">Più vecchi</option>
+        <option value="name">Nome A-Z</option>
+      </select>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="pill" id="scanHistoryCount">0 scansioni</span>
+      <button class="secondary" id="clearScanHistory">🗑️ Svuota cronologia</button>
+    </div>
+    <div id="barcodeHistory" class="sub" style="margin-top:8px">Nessun codice.</div>
+  </div>
+
+  <div class="card">
+    <h3>🔍 Cerca nei codici salvati</h3>
+    <div class="sub">Cerca sia nella cronologia sia nel catalogo personale che ricorda i nomi dei barcode.</div>
+    <input id="savedCodeSearch" placeholder="Scrivi codice o nome, es. Latte, Scatolo, PAL-00458">
+    <button class="secondary" id="runSavedCodeSearch" style="margin-top:8px">🔎 Cerca</button>
+    <div id="savedCodeSearchResult" class="resultBox" style="margin-top:10px">Inserisci un codice o un nome da cercare.</div>
+  </div>
+
+  <div class="card">
+    <h3>⚠️ Errori scanner comuni</h3>
+    <div class="sub">Tocca un problema per vedere cosa controllare. Le procedure ufficiali del reparto hanno sempre la priorità.</div>
+    <button class="secondary errorHelpBtn" data-err-title="Barcode non letto" data-err-text="Pulisci o raddrizza l'etichetta, evita riflessi, avvicina/allontana lentamente la fotocamera e verifica che il barcode sia intero. Se continua, usa la procedura prevista o l'inserimento manuale.">📵 Barcode non letto</button>
+    <button class="secondary errorHelpBtn" data-err-title="Codice sbagliato / mismatch" data-err-text="Non forzare la conferma. Ricontrolla prodotto, quantità e ubicazione. Se il dispositivo continua a segnalare mismatch, usa la procedura prevista e chiedi supporto.">❌ Codice sbagliato / mismatch</button>
+    <button class="secondary errorHelpBtn" data-err-title="Scansione duplicata" data-err-text="L'app blocca automaticamente lo stesso codice letto di nuovo in pochi secondi. Se devi registrarlo davvero una seconda volta, attendi qualche secondo e ripeti la scansione.">🔁 Scansione duplicata</button>
+    <button class="secondary errorHelpBtn" data-err-title="Prodotto non riconosciuto" data-err-text="Se il barcode viene letto ma il nome non si trova, usa ‘Riconosci oggetto’ oppure scrivi il nome (es. Latte) e premi ‘Ricorda nome ultimo codice’. La volta successiva l'app lo riconoscerà dal catalogo personale.">❓ Prodotto non riconosciuto</button>
+    <button class="secondary errorHelpBtn" data-err-title="Fotocamera non parte" data-err-text="Controlla il permesso Fotocamera del browser/app, usa HTTPS, chiudi altre app che stanno usando la fotocamera e riprova. Se il browser non supporta la lettura automatica, puoi inserire il codice manualmente.">📷 Fotocamera non parte</button>
+    <button class="secondary errorHelpBtn" data-err-title="Prodotto o scaffale?" data-err-text="Guarda cosa chiede lo scanner reale. Nel picking spesso viene verificato prima lo scaffale e poi il prodotto; nello stow spesso prodotto prima e scaffale dopo. Ma il dispositivo ha sempre la priorità.">🗂️ Prodotto o scaffale?</button>
+    <div id="scannerErrorHelp" class="resultBox" style="margin-top:10px">Seleziona un errore per vedere la soluzione.</div>
+  </div>
+  <div class="card">
+    <h3>📚 Catalogo personale barcode</h3>
+    <div class="sub">Quando associ un nome a un barcode, l'app lo ricorda. Alla prossima scansione potrà dire subito “Hai scansionato latte”, “scatolo”, ecc.</div>
+    <div id="barcodeCatalogList" class="sub" style="margin-top:8px">Nessun nome ricordato.</div>
+    <button class="danger" id="clearBarcodeCatalog" style="margin-top:10px">🗑️ Azzera catalogo</button>
+  </div>
+  <div class="card">
+    <h3>📸 Immagini realistiche degli oggetti</h3>
+    <div class="sub">Esempi visivi generati per riconoscere rapidamente <b>latte</b>, <b>scatolo</b>, <b>scaffale</b> e <b>pallet</b>.</div>
+    <div class="visualScanGrid">
+      <div class="visualScanCard"><img src="scanner-latte.jpg" alt="Esempio realistico di latte"><div class="pad"><b style="color:#35c46a">🥛 Latte</b><div class="small">Tipo: prodotto</div></div></div>
+      <div class="visualScanCard"><img src="scanner-scatolo.jpg" alt="Esempio realistico di scatolo"><div class="pad"><b style="color:#35c46a">📦 Scatolo</b><div class="small">Tipo: prodotto o collo, in base al processo</div></div></div>
+      <div class="visualScanCard"><img src="scanner-scaffale.jpg" alt="Esempio realistico di scaffale"><div class="pad"><b style="color:#1f8ee8">🗂️ Scaffale</b><div class="small">Tipo: ubicazione</div></div></div>
+      <div class="visualScanCard"><img src="scanner-pallet.jpg" alt="Esempio realistico di pallet"><div class="pad"><b style="color:#f5a623">🪵 Pallet</b><div class="small">Tipo: unità di carico</div></div></div>
+    </div>
+    <div class="resultBox" style="margin-top:10px">💡 Per un barcode numerico l'app prova più cataloghi online. Se non trova il nome, usa <b>👁️ Riconosci oggetto</b> oppure scrivi il nome una volta e fallo ricordare all'app.</div>
+  </div>
+  <div class="card">
+    <h3>🧾 Cosa hai scansionato? Esempi pratici</h3>
+    <div class="sub">Questa sezione ti aiuta a capire <b>che tipo di codice</b> stai leggendo: prodotto, scaffale/ubicazione, pancale/pallet oppure etichetta.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary scanExampleBtn" data-title="🥛 Prodotto" data-text="Esempio: hai scansionato il prodotto ‘latte’. In altri casi può essere pasta, biscotti, detergente, scatola o singolo articolo.">🥛 Prodotto</button>
+      <button class="secondary scanExampleBtn" data-title="🗂️ Scaffale / ubicazione" data-text="Esempio: hai scansionato lo scaffale o l'ubicazione. Può essere una corsia, un bin, uno slot o una posizione come A12-B-03.">🗂️ Scaffale</button>
+      <button class="secondary scanExampleBtn" data-title="🪵 Pancale / pallet / collo" data-text="Esempio: hai scansionato un pancale, un pallet, un collo o un contenitore. Serve a identificare l'unità di carico o il contenitore di lavoro.">🪵 Pancale</button>
+      <button class="secondary scanExampleBtn" data-title="🏷️ Etichetta / pacco" data-text="Esempio: hai scansionato un'etichetta di pacco, spedizione o tracking. Serve a riconoscere il pacco corretto o la sua destinazione.">🏷️ Etichetta</button>
+    </div>
+    <div id="scanExampleResult" class="resultBox" style="margin-top:10px">Tocca un esempio per vedere cosa può essere stato scansionato.</div>
+    <div class="task" style="margin-top:10px"><div>1️⃣</div><div><b>Prodotto</b><div class="sub">Esempi: latte, pasta, biscotti, flacone, scatola singola, articolo da prelevare o stoccare.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Scaffale / ubicazione</b><div class="sub">Esempi: scaffale, bin, slot, posizione, corsia o codice posizione come A12-B-03.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Pancale / pallet / collo</b><div class="sub">Esempi: pallet, pancale, collo, tote, contenitore o unità di carico.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Etichetta</b><div class="sub">Esempi: etichetta spedizione, codice pacco, tracking, etichetta reso o barcode stampato.</div></div></div>
+    <div class="resultBox" style="margin-top:10px">✅ Regola rapida: non guardare solo il nome. Controlla sempre cosa richiede il dispositivo: <b>prodotto</b>, <b>scaffale/ubicazione</b>, <b>pancale</b> o <b>etichetta</b>.</div>
+  </div>
+  <div class="card">
+    <h3>🔎 Più esempi scanner reali</h3>
+    <div class="task"><div>🥛</div><div><b>Prodotto</b><div class="sub">Esempi reali: latte, acqua, pasta, biscotti, shampoo, cuffie, libro, caricatore, detersivo.</div></div></div>
+    <div class="task"><div>🗂️</div><div><b>Scaffale / ubicazione</b><div class="sub">Esempi reali: A12-B-03, CORSIA-04 / RIP-02 / POS-05, BIN-7D-21, SLOT-E-14.</div></div></div>
+    <div class="task"><div>🪵</div><div><b>Pancale / pallet / collo</b><div class="sub">Esempi reali: PAL-00458, PANC-12039, COLLO-7781, TOTE-5520.</div></div></div>
+    <div class="task"><div>🏷️</div><div><b>Pacco / etichetta</b><div class="sub">Esempi reali: etichetta spedizione, tracking, reso, collo in uscita o pacco già preparato.</div></div></div>
+  </div>
+  <div class="card">
+    <h3>🧪 Codici finti di esempio</h3>
+    <div class="sub">Sono solo esempi per capire <b>cosa può essere stato scansionato</b>. Tocca un codice per provarlo.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary fakeCodeBtn" data-code="PROD-LATTE-001" data-type="Prodotto" data-item="Latte" data-desc="Prodotto singolo: esempio latte.">PROD-LATTE-001</button>
+      <button class="secondary fakeCodeBtn" data-code="8055176039820" data-type="Prodotto" data-item="Latte (demo)" data-desc="Codice numerico usato solo come esempio nell'app: per un barcode reale il nome viene cercato online o ricordato dal catalogo personale.">8055176039820</button>
+      <button class="secondary fakeCodeBtn" data-code="8055176432829" data-type="Prodotto" data-item="Scatolo (demo)" data-desc="Codice numerico usato solo come esempio nell'app: per un barcode reale il nome viene cercato online o ricordato dal catalogo personale.">8055176432829</button>
+      <button class="secondary fakeCodeBtn" data-code="UBI-A12-B-03" data-type="Scaffale / ubicazione" data-item="Scaffale A12-B-03" data-desc="Posizione di scaffale o bin.">UBI-A12-B-03</button>
+      <button class="secondary fakeCodeBtn" data-code="PAL-00458" data-type="Pancale / pallet" data-item="Pallet 00458" data-desc="Unità di carico o pallet.">PAL-00458</button>
+      <button class="secondary fakeCodeBtn" data-code="PACCO-TRK-7781" data-type="Etichetta / pacco" data-item="Pacco spedizione" data-desc="Codice pacco o tracking di spedizione.">PACCO-TRK-7781</button>
+    </div>
+    <div class="resultBox" id="fakeCodeResult" style="margin-top:10px">Tocca un codice finto per vedere il significato. Il codice selezionato verrà anche copiato nel campo manuale.</div>
+  </div>
+  <div class="card">
+    <h3>🪜 Scanner prodotto vs scaffale passo per passo</h3>
+    <div class="sub">Gli ordini possono cambiare in base alla postazione, ma questi sono esempi pratici molto comuni.</div>
+    <h4 style="margin:10px 0 6px">Caso 1 — Picking: spesso scaffale prima, prodotto dopo</h4>
+    <div class="task"><div>1️⃣</div><div><b>Leggi la schermata</b><div class="sub">Il dispositivo ti dice dove andare.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Raggiungi lo scaffale / ubicazione</b><div class="sub">Controlla corsia, ripiano, slot o posizione.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Scansiona lo scaffale</b><div class="sub">Esempio finto: <b>UBI-A12-B-03</b>.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Prendi il prodotto giusto</b><div class="sub">Esempio: latte, pasta, detergente.</div></div></div>
+    <div class="task"><div>5️⃣</div><div><b>Scansiona il prodotto</b><div class="sub">Esempio finto: <b>PROD-LATTE-001</b>.</div></div></div>
+    <div class="task"><div>6️⃣</div><div><b>Controlla quantità e conferma</b><div class="sub">Conferma solo se articolo e quantità sono corretti.</div></div></div>
+    <h4 style="margin:14px 0 6px">Caso 2 — Stow / stoccaggio: spesso prodotto prima, scaffale dopo</h4>
+    <div class="task"><div>1️⃣</div><div><b>Identifica l'articolo</b><div class="sub">Guarda o scansiona prima il prodotto da stoccare.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Scansiona il prodotto</b><div class="sub">Esempio finto: <b>PROD-LATTE-001</b>.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Cerca un'ubicazione adatta</b><div class="sub">Verifica che il posto sia libero, sicuro e corretto.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Scansiona lo scaffale / ubicazione</b><div class="sub">Esempio finto: <b>UBI-A12-B-03</b>.</div></div></div>
+    <div class="task"><div>5️⃣</div><div><b>Posiziona bene il prodotto</b><div class="sub">Senza schiacciare, sporgere o creare instabilità.</div></div></div>
+    <div class="task"><div>6️⃣</div><div><b>Conferma sul dispositivo</b><div class="sub">Segui il flusso mostrato da PC/scanner.</div></div></div>
+    <div class="resultBox" style="margin-top:10px">⭐ Regola finale: se ricordi un ordine diverso, <b>segui sempre la schermata dello scanner</b> e la procedura del reparto.</div>
+  </div>
+  <div class="card">
+    <h3>📌 Esempi veloci: prodotto vs scaffale</h3>
+    <div class="task"><div>🥛</div><div><b>Hai scansionato: Latte</b><div class="sub">È quasi sempre un <b>prodotto</b>. Nel picking di solito dopo verifichi quantità; nello stow dopo cerchi/scansioni lo scaffale giusto.</div></div></div>
+    <div class="task"><div>📦</div><div><b>Hai scansionato: Scatolo / scatola</b><div class="sub">Può essere un <b>prodotto confezionato</b> oppure un <b>collo</b>. Controlla la schermata per capire se vuole il prodotto o il contenitore.</div></div></div>
+    <div class="task"><div>🗂️</div><div><b>Hai scansionato: Scaffale</b><div class="sub">È una <b>ubicazione</b>. Di solito serve per confermare la posizione prima o dopo il prodotto, a seconda del processo.</div></div></div>
+    <div class="task"><div>🪵</div><div><b>Hai scansionato: Pallet</b><div class="sub">È una <b>unità di carico</b>. Verifica sempre etichetta, contenuto o destinazione richiesta.</div></div></div>
+  </div>
+</section>
+
+<section id="turno" class="panel">
+  <div class="card">
+    <h2>⏱️ Cronometro turno</h2>
+    <div class="bigNumber" id="timer">00:00:00</div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="startTimer">▶️ Avvia</button>
+      <button class="secondary" id="pauseTimer">⏸️ Pausa</button>
+      <button class="secondary" id="resetTimer">↩️ Azzera</button>
+    </div>
+  </div>
+</section>
+
+<section id="pause" class="panel">
+  <div class="card">
+    <h2>☕ Timer pausa</h2>
+    <div class="bigNumber" id="breakTimer">00:15:00</div>
+    <div class="row" style="margin-top:10px">
+      <button class="secondary" data-break="15">15 min</button>
+      <button class="secondary" data-break="30">30 min</button>
+      <button class="primary" id="pauseStart">▶️ Avvia</button>
+      <button class="secondary" id="pauseStop">⏹️ Ferma</button>
+    </div>
+    <div class="sub" id="pauseStatus" style="margin-top:8px">Timer non avviato.</div>
+  </div>
+</section>
+
+<section id="calendario" class="panel">
+  <div class="card">
+    <h2>📅 Calendario turni</h2>
+    <input type="date" id="shiftDate">
+    <select id="shiftType" style="margin-top:8px">
+      <option value="Mattina">🌅 Mattina</option>
+      <option value="Pomeriggio">🌇 Pomeriggio</option>
+      <option value="Notte">🌙 Notte</option>
+      <option value="Riposo">🏠 Riposo</option>
+    </select>
+    <input id="shiftHours" placeholder="Orario, es. 06:00–14:00" style="margin-top:8px">
+    <button class="primary" id="addShift" style="margin-top:8px">➕ Aggiungi turno</button>
+  </div>
+  <div class="card"><h3>Turni salvati</h3><div id="shiftList" class="sub">Nessun turno.</div></div>
+</section>
+
+<section id="sicurezza" class="panel">
+  <div class="card warning">
+    <h2>🦺 Sicurezza prima di tutto</h2>
+    <div class="sub">Questa app non sostituisce formazione, procedure, DPI richiesti o istruzioni del responsabile.</div>
+  </div>
+  <div class="card">
+    <div class="task"><div>🥾</div><div><b>DPI</b><div class="sub">Usa sempre quelli richiesti nell'area.</div></div></div>
+    <div class="task"><div>🏋️</div><div><b>Movimentazione</b><div class="sub">Mantieni il carico vicino al corpo e chiedi aiuto quando necessario.</div></div></div>
+    <div class="task"><div>🚧</div><div><b>Vie di passaggio</b><div class="sub">Mantienile libere da ostacoli.</div></div></div>
+    <div class="task"><div>⚠️</div><div><b>Segnalazioni</b><div class="sub">Comunica rischi, danni o attrezzature difettose.</div></div></div>
+  </div>
+</section>
+
+
+<section id="video" class="panel">
+  <div class="card">
+    <h2>🎬 Come funziona un magazzino Amazon</h2>
+    <div class="sub">Video pubblico ufficiale <b>Amazon Tours</b>: un tour di circa 10 minuti dentro un fulfillment center. Richiede connessione Internet.</div>
+    <div class="videoWrap">
+      <iframe src="https://www.youtube-nocookie.com/embed/UAKPoAn2cB0" title="Amazon Fulfillment Center Video Tour" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <a class="videoLink" href="https://www.youtube.com/watch?v=UAKPoAn2cB0" target="_blank" rel="noopener">▶️ Apri su YouTube</a>
+      <a class="videoLink" href="https://www.aboutamazon.com/news/operations/join-our-team-on-a-guided-video-tour-through-a-fulfillment-center" target="_blank" rel="noopener">🏭 Tour ufficiale Amazon</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>👀 Cosa osservare nel video</h3>
+    <div class="videoStep"><div class="num">1</div><div><b>Inbound / Ricezione</b><div class="sub">La merce entra nel centro logistico, viene scaricata, identificata e avviata alle fasi successive.</div></div></div>
+    <div class="videoStep"><div class="num">2</div><div><b>Stow / Stoccaggio</b><div class="sub">Gli articoli vengono sistemati nelle ubicazioni codificate. Il dispositivo guida articolo e posizione.</div></div></div>
+    <div class="videoStep"><div class="num">3</div><div><b>Pick / Prelievo</b><div class="sub">Dopo un ordine, l'operatore raggiunge o riceve l'ubicazione indicata, preleva il prodotto e conferma la lavorazione.</div></div></div>
+    <div class="videoStep"><div class="num">4</div><div><b>Pack / Imballaggio</b><div class="sub">Gli articoli vengono verificati, imballati e preparati per la spedizione.</div></div></div>
+    <div class="videoStep"><div class="num">5</div><div><b>Scansione ed etichetta</b><div class="sub">Il pacco viene scansionato, controllato e riceve l'etichetta di spedizione.</div></div></div>
+    <div class="videoStep"><div class="num">6</div><div><b>Smistamento e uscita</b><div class="sub">I pacchi vengono instradati verso la destinazione e caricati per continuare il viaggio.</div></div></div>
+  </div>
+
+
+  <div class="card">
+    <h3>🧑‍💻 Video virtuale: simulazione guidata</h3>
+    <div class="sub">Simulazione interattiva personale con la tua foto come operatore. Funziona anche senza Internet e mostra, in modo generico, le principali fasi di un magazzino. Non è una procedura ufficiale Amazon.</div>
+    <div class="virtualStage" id="virtualStage">
+      <div class="virtualFloor"></div>
+      <div class="virtualRack r1"></div><div class="virtualRack r2"></div><div class="virtualRack r3"></div><div class="virtualRack r4"></div>
+      <div class="virtualStation s1">📥<br>Ricezione</div>
+      <div class="virtualStation s2">📚<br>Stow</div>
+      <div class="virtualStation s3">🛒<br>Picking</div>
+      <div class="virtualStation s4">📦<br>Packing</div>
+      <div class="virtualStation s5">🚚<br>Uscita</div>
+      <img class="virtualAvatar" id="virtualAvatar" src="avatar-virtuale.jpg" alt="Avatar virtuale">
+      <div class="virtualBubble"><b id="virtualTitle">1. Ricezione / Inbound</b><span id="virtualText">La merce arriva, viene identificata e controllata prima di entrare nel flusso di magazzino.</span></div>
+    </div>
+    <div class="virtualProgress"><div id="virtualProgressBar"></div></div>
+    <div class="virtualSteps" id="virtualSteps"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="virtualPlay">▶️ Avvia</button>
+      <button class="secondary" id="virtualPause">⏸️ Pausa</button>
+      <button class="secondary" id="virtualPrev">⬅️ Indietro</button>
+      <button class="secondary" id="virtualNext">➡️ Avanti</button>
+      <button class="secondary" id="virtualVoice">🔊 Voce ON</button>
+    </div>
+    <div class="resultBox" id="virtualTip" style="margin-top:10px">💡 Guarda prima cosa chiede PC/scanner e poi esegui la scansione o il movimento richiesto.</div>
+  </div>
+
+  <div class="card warning">
+    <h3>ℹ️ Importante</h3>
+    <div class="sub">Il video mostra un esempio reale di fulfillment center Amazon, ma layout, tecnologie, sequenze e mansioni possono cambiare da sede a sede. Per il lavoro reale hanno sempre priorità formazione, responsabile, PC e scanner della postazione.</div>
+  </div>
+</section>
+
+<section id="assistente" class="panel">
+  <div class="card">
+    <h2>🎙️ Assistente mansioni</h2>
+    <div class="sub">Scrivi o parla. Risponde alle domande di base sulle mansioni presenti nell'app.</div>
+    <textarea id="assistantInput" placeholder="Esempio: come funziona il picking?" style="margin-top:10px"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="askAssistant">💬 Chiedi</button>
+      <button class="secondary" id="speakAssistant">🎙️ Parla</button>
+      <button class="secondary" id="readAssistant">🔊 Leggi</button>
+    </div>
+    <div class="resultBox" id="assistantAnswer" style="margin-top:10px">Scrivi una domanda.</div>
+    <div class="sub" id="assistantStatus" style="margin-top:8px"></div>
+  </div>
+</section>
+
+
+
+<section id="pc" class="panel">
+  <div class="card warning">
+    <h2>💻 Uso del PC passo per passo</h2>
+    <div class="sub">
+      Esempi generali per una postazione di magazzino. I nomi dei programmi, i pulsanti e l'ordine reale
+      possono cambiare: segui sempre la formazione, il responsabile e ciò che compare sul PC/scanner.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🟢 1. Inizio postazione</h3>
+    <div class="task"><div>1️⃣</div><div><b>Accendi o riattiva il PC</b><div class="sub">Controlla che monitor, tastiera, mouse e lettore/scanner siano funzionanti.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Accedi con le credenziali assegnate</b><div class="sub">Usa solo il tuo accesso autorizzato e non condividere password o badge.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Apri il programma della postazione</b><div class="sub">Avvia l'applicazione indicata per picking, packing, ricezione, qualità o altra mansione.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Controlla attività e istruzioni</b><div class="sub">Leggi sempre la prima schermata prima di scansionare o confermare.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>📱 2. PC + scanner</h3>
+    <div class="task"><div>1️⃣</div><div><b>Metti il cursore nel campo corretto</b><div class="sub">Se il programma richiede un codice, verifica che il campo attivo sia quello previsto.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Scansiona il codice richiesto</b><div class="sub">Può essere prodotto, ubicazione, contenitore, pacco o etichetta.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Controlla ciò che appare sullo schermo</b><div class="sub">Verifica descrizione, quantità, ubicazione e messaggi prima di continuare.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Conferma solo se i dati coincidono</b><div class="sub">Se c'è un errore o un mismatch, non forzare la conferma.</div></div></div>
+    <div class="resultBox" style="margin-top:10px">
+      ✅ Regola rapida: <b>leggi il PC → scansiona ciò che chiede → ricontrolla il risultato → conferma.</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🛒 3. Esempio PC durante Picking</h3>
+    <div class="task"><div>1️⃣</div><div><b>Leggi sul PC/scanner l'ubicazione</b><div class="sub">Raggiungi la posizione indicata.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Scansiona ciò che il sistema richiede per primo</b><div class="sub">Spesso l'ubicazione viene verificata prima del prodotto, ma il dispositivo ha la priorità.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Verifica prodotto e quantità</b><div class="sub">Confronta il codice e la quantità visualizzati con quelli fisici.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Conferma il prelievo</b><div class="sub">Completa il passaggio solo dopo che tutto coincide.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>🏷️ 4. Esempio PC durante Stow / Stoccaggio</h3>
+    <div class="task"><div>1️⃣</div><div><b>Identifica il prodotto</b><div class="sub">Leggi o scansiona l'articolo quando richiesto.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Controlla sul PC/scanner dove può essere stoccato</b><div class="sub">Scegli o raggiungi un'ubicazione consentita e sicura.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Scansiona l'ubicazione</b><div class="sub">In molti flussi il prodotto viene identificato prima e l'ubicazione dopo.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Posiziona e conferma</b><div class="sub">Non forzare articoli in spazi non adatti.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>📦 5. Esempio PC durante Packing</h3>
+    <div class="task"><div>1️⃣</div><div><b>Apri l'ordine o la lavorazione</b><div class="sub">Il PC mostra gli articoli da verificare e imballare.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Scansiona gli articoli richiesti</b><div class="sub">Controlla che ogni scansione venga riconosciuta correttamente.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Segui le indicazioni di imballaggio</b><div class="sub">Usa il materiale e il formato previsto dalla postazione.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Stampa/applica etichetta se previsto</b><div class="sub">Controlla che il barcode sia leggibile.</div></div></div>
+    <div class="task"><div>5️⃣</div><div><b>Conferma completamento</b><div class="sub">Passa all'ordine successivo solo dopo la conferma del sistema.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>📥 6. Esempio PC durante Ricezione</h3>
+    <div class="task"><div>1️⃣</div><div><b>Apri la lavorazione di ricezione</b><div class="sub">Controlla cosa il sistema si aspetta di ricevere.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Scansiona collo o articolo</b><div class="sub">Segui il campo richiesto sullo schermo.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Verifica quantità e condizioni</b><div class="sub">Se quantità o stato non coincidono, non confermare automaticamente.</div></div></div>
+    <div class="task"><div>4️⃣</div><div><b>Registra/segnala l'anomalia</b><div class="sub">Usa la procedura prevista per danni, mancanze o differenze.</div></div></div>
+    <div class="task"><div>5️⃣</div><div><b>Conferma e instrada la merce</b><div class="sub">Completa la ricezione e sposta il materiale nell'area indicata.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>⚠️ 7. Errori comuni sul PC e cosa fare</h3>
+    <div class="task"><div>❌</div><div><b>Il codice non compare</b><div class="sub">Controlla il campo attivo, riprova la scansione e verifica il barcode. Se continua, chiedi supporto.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Compare “codice non valido”</b><div class="sub">Ricontrolla che stai scansionando l'etichetta richiesta e non forzare.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Quantità diversa</b><div class="sub">Riconta fisicamente e usa il flusso previsto per la discrepanza.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Schermata bloccata o programma non risponde</b><div class="sub">Evita di fare conferme ripetute. Segui la procedura IT/responsabile della sede.</div></div></div>
+    <div class="task"><div>❌</div><div><b>Non sai quale tasto premere</b><div class="sub">Non procedere a tentativi: leggi il messaggio, chiedi chiarimento o consulta la formazione ufficiale.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>🔴 8. Fine postazione</h3>
+    <div class="task"><div>1️⃣</div><div><b>Completa la lavorazione aperta</b><div class="sub">Evita di lasciare una conferma a metà se la procedura non lo prevede.</div></div></div>
+    <div class="task"><div>2️⃣</div><div><b>Riordina la postazione</b><div class="sub">Lascia scanner, mouse, tastiera e area di lavoro in ordine.</div></div></div>
+    <div class="task"><div>3️⃣</div><div><b>Esci dal programma/account</b><div class="sub">Proteggi le credenziali e lascia la postazione pronta per il turno successivo.</div></div></div>
+  </div>
+
+  <div class="card">
+    <h3>🖥️ Installazione della guida sul tuo PC</h3>
+    <div class="sub">Questa app personale può essere usata anche su Windows, macOS e Linux tramite browser moderno.</div>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="installPcBtn">💻 Installa sul PC</button>
+      <button class="secondary" id="goScannerPc">📷 Apri Scanner</button>
+      <button class="secondary" id="goVoicePc">🎙️ Apri Assistente</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="fotocopiatrice" class="panel">
+  <div class="card">
+    <h2>🖨️ Fotocopiatrice multifunzione</h2>
+    <div class="sub">Guida pratica per copiare, fare fronte-retro, scansionare PDF, stampare dal PC, cambiare toner e gestire un inceppamento.</div>
+    <img class="copierGuide" src="fotocopiatrice-guida.png" alt="Guida rapida fotocopiatrice multifunzione">
+  </div>
+
+  <div class="card">
+    <h3>Passaggi rapidi</h3>
+    <div class="copierGrid">
+      <div class="copierStep"><div class="num">1</div><div><b>Fotocopia</b><div class="sub">Metti il foglio sul vetro o nel caricatore, scegli Copia, formato A4, colore/B/N e premi Start.</div></div></div>
+      <div class="copierStep"><div class="num">2</div><div><b>Fronte-retro</b><div class="sub">Apri Copia → Fronte-retro/Duplex. 1→2 crea una copia su due lati; 2→2 copia un originale già fronte-retro.</div></div></div>
+      <div class="copierStep"><div class="num">3</div><div><b>Scansione PDF</b><div class="sub">Inserisci i fogli, scegli Scansione → PDF, seleziona e-mail/cartella/USB/PC e premi Start.</div></div></div>
+      <div class="copierStep"><div class="num">4</div><div><b>Stampa da PC</b><div class="sub">Dal documento scegli Stampa, seleziona la fotocopiatrice, imposta A4, colore/B/N, fronte-retro e numero di copie.</div></div></div>
+      <div class="copierStep"><div class="num">5</div><div><b>Toner</b><div class="sub">Segui l'indicazione del display, apri lo sportello corretto e sostituisci solo la cartuccia indicata.</div></div></div>
+      <div class="copierStep"><div class="num">6</div><div><b>Carta inceppata</b><div class="sub">Segui il punto indicato sul display, apri lo sportello e rimuovi lentamente il foglio senza forzare.</div></div></div>
+    </div>
+    <div class="copierWarn"><b>⚠️ Regola importante:</b> non forzare sportelli, carta o componenti. In caso di dubbio, segui sempre le istruzioni della macchina e le procedure del luogo di lavoro.</div>
+  </div>
+</section>
+
+<section id="preferiti" class="panel">
+  <div class="card">
+    <h2>⭐ Preferiti</h2>
+    <div class="sub">Nella sezione Mansioni tocca la stella sulle attività o sui processi che vuoi ritrovare rapidamente qui.</div>
+  </div>
+  <div id="favoritesList">
+    <div class="card sub">Nessun preferito salvato.</div>
+  </div>
+</section>
+
+<section id="note" class="panel">
+  <div class="card">
+    <h2>📝 Note personali</h2>
+    <textarea id="notes" placeholder="Appunti sul turno, cose da ricordare..."></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="saveNotes">💾 Salva</button>
+      <button class="secondary" id="shareNotes">📤 Condividi</button>
+      <button class="danger" id="clearNotes">🗑️ Cancella</button>
+    </div>
+    <div class="sub" id="noteStatus" style="margin-top:8px"></div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+
+<script>
+const quizBank=[{"cat":"Sicurezza","level":"Facile","q":"Se trovi merce danneggiata, cosa fai?","a":["La ignoro","La segnalo seguendo la procedura prevista","La nascondo dietro altri colli"],"ok":1,"why":"La merce danneggiata va segnalata secondo la procedura dell'area, senza improvvisare."},{"cat":"Sicurezza","level":"Facile","q":"Le vie di emergenza devono essere:","a":["Libere da ostacoli","Usate per appoggiare scatole","Chiuse durante il turno"],"ok":0,"why":"Vie di fuga, uscite e passaggi devono rimanere sempre liberi."},{"cat":"Sicurezza","level":"Facile","q":"I DPI vanno usati:","a":["Solo se fa freddo","Quando previsti per l'area e l'attività","Solo durante la formazione"],"ok":1,"why":"I dispositivi di protezione vanno utilizzati secondo le regole previste per area e mansione."},{"cat":"Sicurezza","level":"Facile","q":"Se noti un liquido a terra in una corsia:","a":["Ci passi sopra","Lo segnali e segui la procedura di messa in sicurezza","Lo copri con una scatola"],"ok":1,"why":"Un pavimento bagnato può causare cadute: va segnalato e gestito con la procedura prevista."},{"cat":"Sicurezza","level":"Medio","q":"Per sollevare un collo in modo più sicuro è meglio:","a":["Tenere il carico vicino al corpo e piegare le gambe","Ruotare il busto mentre lo sollevi","Tenere il carico lontano dal corpo"],"ok":0,"why":"Ridurre la leva sul tronco e usare le gambe aiuta a limitare lo sforzo sulla schiena."},{"cat":"Sicurezza","level":"Medio","q":"Un'attrezzatura sembra difettosa. Cosa fai?","a":["La usi più lentamente","La segnali e non la usi se non è sicura","La ripari da solo senza autorizzazione"],"ok":1,"why":"Le attrezzature difettose devono essere segnalate e gestite secondo la procedura aziendale."},{"cat":"Sicurezza","level":"Medio","q":"Quando sposti un carrello devi:","a":["Controllare il percorso e mantenere visibilità","Spingerlo il più velocemente possibile","Lasciarlo in mezzo alla corsia"],"ok":0,"why":"Percorso libero, velocità controllata e visibilità riducono il rischio di urti."},{"cat":"Sicurezza","level":"Difficile","q":"Se un carico ti impedisce di vedere davanti:","a":["Continui lentamente","Riduci/dividi il carico o usi il metodo previsto per mantenere visibilità","Cammini all'indietro sempre"],"ok":1,"why":"La visibilità deve essere mantenuta; usa il metodo sicuro previsto per l'area."},{"cat":"Sicurezza","level":"Difficile","q":"Una procedura dell'app è diversa da quella spiegata dal responsabile. Quale segui?","a":["Quella dell'app","Quella ufficiale aziendale","Quella più veloce"],"ok":1,"why":"Questa app è una guida personale: le istruzioni ufficiali e la formazione aziendale hanno sempre la precedenza."},{"cat":"Picking","level":"Facile","q":"Nel picking, dopo aver raggiunto l'ubicazione indicata, cosa controlli?","a":["Codice/articolo e quantità","Solo il colore della confezione","Solo la grandezza della scatola"],"ok":0,"why":"Il prelievo corretto richiede verifica dell'articolo e della quantità richiesta."},{"cat":"Picking","level":"Facile","q":"Lo scanner indica una quantità di 2 pezzi. Cosa fai?","a":["Ne prendi uno","Ne prendi due e confermi secondo procedura","Ne prendi tre per sicurezza"],"ok":1,"why":"La quantità fisica deve corrispondere a quella richiesta dal sistema."},{"cat":"Picking","level":"Medio","q":"Il codice scansionato non coincide con quello atteso. Cosa fai?","a":["Forzi la conferma","Segui la procedura per mismatch/errore","Prendi comunque l'articolo"],"ok":1,"why":"Un mismatch va gestito secondo la procedura prevista, senza forzare."},{"cat":"Picking","level":"Medio","q":"Per ridurre gli errori nel picking è utile:","a":["Controllare una sola volta a fine turno","Verificare ubicazione, codice e quantità ad ogni prelievo","Ricordare i prodotti a memoria"],"ok":1,"why":"Le verifiche puntuali riducono gli errori di articolo e quantità."},{"cat":"Picking","level":"Difficile","q":"Trovi un'ubicazione vuota ma lo scanner richiede un articolo lì. Cosa fai?","a":["Prendi un articolo simile da un'altra ubicazione","Segui la procedura per ubicazione vuota/mancanza","Confermi zero senza controllare"],"ok":1,"why":"Le mancanze vanno registrate con la procedura corretta, evitando sostituzioni arbitrarie."},{"cat":"Stow","level":"Facile","q":"Lo stow serve principalmente a:","a":["Imballare ordini","Posizionare articoli nelle ubicazioni indicate","Caricare camion"],"ok":1,"why":"Lo stow è l'attività di stoccaggio degli articoli nelle ubicazioni previste."},{"cat":"Stow","level":"Medio","q":"Prima di confermare lo stow è importante:","a":["Verificare articolo e ubicazione","Chiudere lo scanner","Cambiare etichetta"],"ok":0,"why":"Articolo e ubicazione devono corrispondere a quanto previsto dal sistema."},{"cat":"Stow","level":"Medio","q":"Un articolo non entra in sicurezza nell'ubicazione indicata. Cosa fai?","a":["Lo forzi","Segui la procedura per trovare/indicare un'ubicazione adeguata","Lo lasci sporgere"],"ok":1,"why":"Un articolo non deve creare instabilità, sporgenze o rischi."},{"cat":"Stow","level":"Difficile","q":"Qual è una buona regola generale nello stoccaggio?","a":["Evitare posizionamenti instabili o che ostacolano altri articoli","Mettere i colli pesanti sopra quelli fragili","Riempire qualsiasi spazio disponibile senza controllo"],"ok":0,"why":"Lo stoccaggio deve mantenere stabilità, accessibilità e sicurezza."},{"cat":"Packing","level":"Facile","q":"Nel packing devi controllare:","a":["Contenuto dell'ordine e imballaggio","Solo il destinatario","Solo il peso"],"ok":0,"why":"Il packing comprende controllo del contenuto e scelta/uso corretto dell'imballaggio."},{"cat":"Packing","level":"Facile","q":"L'etichetta di spedizione deve essere:","a":["Applicata correttamente e leggibile","Piegata sopra il barcode","Coperta da nastro opaco"],"ok":0,"why":"Barcode e dati devono rimanere leggibili e scansionabili."},{"cat":"Packing","level":"Medio","q":"Un prodotto fragile va:","a":["Lasciato libero nella scatola","Protetto con il materiale previsto","Messo sempre in una busta"],"ok":1,"why":"La protezione deve ridurre movimenti e danni, seguendo il metodo previsto."},{"cat":"Packing","level":"Difficile","q":"Il contenuto non corrisponde all'ordine visualizzato. Cosa fai?","a":["Chiudi comunque il pacco","Gestisci l'anomalia secondo procedura prima di spedire","Modifichi l'ordine da solo"],"ok":1,"why":"Un ordine incoerente non va spedito senza aver risolto/segnalato l'anomalia."},{"cat":"Smistamento","level":"Facile","q":"Lo smistamento serve a:","a":["Separare pacchi per destinazione/area","Riparare prodotti","Creare etichette prezzo"],"ok":0,"why":"Lo smistamento organizza i colli in base a percorso, destinazione o fase di lavorazione."},{"cat":"Smistamento","level":"Medio","q":"Un pacco ha un'etichetta illeggibile. Cosa fai?","a":["Lo mandi nella destinazione che sembra giusta","Segui la procedura per etichetta illeggibile","Scrivi a mano una destinazione a caso"],"ok":1,"why":"Un'etichetta non leggibile deve essere gestita con la procedura corretta."},{"cat":"Smistamento","level":"Difficile","q":"Per evitare errori di smistamento è fondamentale:","a":["Controllare etichetta/codice prima di instradare il collo","Affidarsi al colore del pacco","Seguire il pacco precedente"],"ok":0,"why":"Ogni collo va identificato in modo affidabile prima di essere instradato."},{"cat":"Ricezione","level":"Facile","q":"In ricezione merce, cosa controlli per prima cosa?","a":["Colli, quantità e condizioni","Il colore dei pallet","Il nome dell'autista"],"ok":0,"why":"La ricezione richiede verifica fisica e documentale secondo la procedura."},{"cat":"Ricezione","level":"Medio","q":"Un collo arriva aperto o danneggiato. Cosa fai?","a":["Lo rimetti a posto senza dire nulla","Lo segnali e segui la procedura per danni","Lo butti direttamente"],"ok":1,"why":"Il danno deve essere registrato/gestito correttamente."},{"cat":"Ricezione","level":"Difficile","q":"La quantità fisica non coincide con quella prevista. Cosa fai?","a":["Modifichi il numero a memoria","Segui la procedura per discrepanza quantità","Ignori la differenza"],"ok":1,"why":"Le discrepanze devono essere tracciate per evitare errori inventariali."},{"cat":"Scanner","level":"Facile","q":"Prima di scansionare è utile:","a":["Leggere l'istruzione sul dispositivo","Spegnere lo schermo","Indovinare il prossimo passaggio"],"ok":0,"why":"Lo scanner guida il flusso: leggere l'istruzione riduce errori."},{"cat":"Scanner","level":"Medio","q":"Il barcode non viene letto. Qual è il primo controllo sensato?","a":["Pulizia/visibilità del codice e corretta posizione di scansione","Cambiare prodotto a caso","Premere conferma ripetutamente"],"ok":0,"why":"Un codice sporco, piegato o mal posizionato può impedire la lettura."},{"cat":"Scanner","level":"Difficile","q":"Quando compare un errore sul dispositivo:","a":["Segui il messaggio/procedura prevista e chiedi supporto se necessario","Ignori il messaggio","Riavvii sempre tutto senza leggere"],"ok":0,"why":"Il messaggio può indicare la causa e il corretto flusso di gestione."},{"cat":"Qualità","level":"Facile","q":"Il controllo qualità serve anche a:","a":["Individuare danni, errori e discrepanze","Velocizzare ignorando difetti","Cambiare codici"],"ok":0,"why":"La qualità intercetta problemi prima che proseguano nel processo."},{"cat":"Qualità","level":"Medio","q":"Trovi etichetta e prodotto non coerenti. Cosa fai?","a":["Segnali l'anomalia e segui la procedura","Copri l'etichetta","Spedisci comunque"],"ok":0,"why":"Prodotto ed etichetta devono essere coerenti e tracciabili."},{"cat":"Qualità","level":"Difficile","q":"Perché è importante registrare correttamente un difetto?","a":["Per rendere il problema tracciabile e gestibile","Solo per rallentare il processo","Non è importante"],"ok":0,"why":"La tracciabilità aiuta a correggere il problema e prevenire errori successivi."},{"cat":"Generale","level":"Facile","q":"Inbound significa:","a":["Merce in entrata","Merce in uscita","Pausa"],"ok":0,"why":"Inbound indica i flussi di ingresso della merce."},{"cat":"Generale","level":"Facile","q":"Outbound significa:","a":["Merce in entrata","Merce in uscita","Inventario fisso"],"ok":1,"why":"Outbound riguarda i flussi verso l'uscita/spedizione."},{"cat":"Generale","level":"Facile","q":"Pack significa:","a":["Imballare","Stoccare","Ricevere"],"ok":0,"why":"Pack/packing è la fase di imballaggio."},{"cat":"Generale","level":"Facile","q":"Sort significa:","a":["Smistare","Imballare","Contare ferie"],"ok":0,"why":"Sort/sorting significa smistamento."},{"cat":"Generale","level":"Medio","q":"Qual è il comportamento migliore se non sei sicuro di una procedura?","a":["Chiedere chiarimento al responsabile/formazione","Inventare un metodo","Copiare sempre il collega senza verificare"],"ok":0,"why":"In caso di dubbio, la fonte corretta è la procedura ufficiale o il responsabile."},{"cat":"Generale","level":"Medio","q":"Una postazione ordinata aiuta soprattutto a:","a":["Ridurre rischi ed errori","Occupare più spazio","Nascondere materiali"],"ok":0,"why":"Ordine e pulizia facilitano sicurezza, visibilità e flusso di lavoro."},{"cat":"Generale","level":"Difficile","q":"Quale principio vale sempre per questa app?","a":["Sostituisce la formazione aziendale","È una guida personale, non ufficiale","Le sue istruzioni hanno priorità sul responsabile"],"ok":1,"why":"L'app è solo un supporto personale e non sostituisce le procedure ufficiali."},{"cat":"Picking","level":"Facile","q":"In un esempio comune di picking, quale passaggio viene spesso prima del controllo del prodotto?","a":["Controllare o scansionare l'ubicazione/scaffale","Andare subito in pausa","Cambiare la quantità a caso"],"ok":0,"why":"Nel picking spesso si verifica prima l'ubicazione corretta e poi il prodotto richiesto."},{"cat":"Picking","level":"Medio","q":"Se il dispositivo chiede di scansionare prima lo scaffale e poi il prodotto, cosa fai?","a":["Segui l'ordine mostrato dal dispositivo","Inverti sempre i passaggi","Salti una scansione"],"ok":0,"why":"La schermata dello scanner ha sempre la priorità sul flusso generico memorizzato."},{"cat":"Stow","level":"Facile","q":"In un esempio comune di stow, quale sequenza è spesso usata?","a":["Prodotto prima e ubicazione/scaffale dopo","Pausa prima e articolo dopo","Scatola vuota e poi etichetta"],"ok":0,"why":"Nello stow è frequente identificare prima il prodotto e poi l'ubicazione dove metterlo."},{"cat":"Stow","level":"Medio","q":"Dopo aver identificato il prodotto nello stow, cosa controlli?","a":["Che l'ubicazione scelta sia adatta e sicura","Il colore del pavimento","Solo l'orario"],"ok":0,"why":"L'ubicazione deve essere adatta per dimensione, stabilità e sicurezza."},{"cat":"Scanner","level":"Medio","q":"Se non ricordi se viene prima scaffale o prodotto, qual è la scelta migliore?","a":["Guardare la schermata dello scanner e seguire le istruzioni","Fare a memoria","Copiare il collega senza leggere"],"ok":0,"why":"Il dispositivo guida il flusso corretto e riduce gli errori."},{"cat":"Packing","level":"Medio","q":"Prima di chiudere un pacco, qual è il controllo più importante?","a":["Verificare articoli e quantità rispetto all'ordine","Controllare solo il colore della scatola","Chiudere subito per risparmiare tempo"],"ok":0,"why":"Il contenuto deve corrispondere all'ordine prima della chiusura."},{"cat":"Packing","level":"Medio","q":"Il barcode dell'etichetta di spedizione è piegato e poco leggibile. Cosa fai?","a":["Lo lasci così","Lo sistemi o segui la procedura prevista prima della spedizione","Lo copri con nastro opaco"],"ok":1,"why":"L'etichetta deve rimanere leggibile e scansionabile."},{"cat":"Ricezione","level":"Facile","q":"In ricezione, un collo arriva visibilmente danneggiato. Cosa fai?","a":["Lo segnali e segui la procedura prevista","Lo ignori","Lo metti direttamente in uscita"],"ok":0,"why":"Il danno va registrato e gestito prima di proseguire."},{"cat":"Ricezione","level":"Medio","q":"La quantità fisica non coincide con quella prevista dal sistema. Qual è la scelta corretta?","a":["Ricontare e usare la procedura per discrepanza","Cambiare il numero a memoria","Ignorare la differenza"],"ok":0,"why":"Le discrepanze vanno verificate e tracciate."},{"cat":"Smistamento","level":"Facile","q":"Prima di mettere un pacco nella destinazione corretta devi:","a":["Identificarlo leggendo o scansionando il codice","Guardare solo il colore","Seguire il pacco precedente"],"ok":0,"why":"Il pacco va identificato correttamente prima dello smistamento."},{"cat":"Smistamento","level":"Medio","q":"Un'etichetta di destinazione non è leggibile. Cosa fai?","a":["Indovini la destinazione","Segui la procedura per verifica/ristampa/assistenza","La riscrivi a memoria"],"ok":1,"why":"Una destinazione incerta non va inventata."},{"cat":"Scanner","level":"Facile","q":"Se non ricordi quale codice viene prima, cosa fai?","a":["Guardi la schermata dello scanner","Vai a memoria","Salti la scansione"],"ok":0,"why":"Il dispositivo guida l'ordine corretto delle scansioni."},{"cat":"PC","level":"Facile","q":"Prima di scansionare un codice al PC, cosa conviene fare?","a":["Leggere cosa richiede la schermata","Premere tasti a caso","Cambiare postazione"],"ok":0,"why":"La schermata indica quale dato o codice il sistema si aspetta."},{"cat":"PC","level":"Facile","q":"Dopo una scansione sul PC devi:","a":["Controllare che il risultato visualizzato sia corretto","Confermare senza guardare","Chiudere sempre il programma"],"ok":0,"why":"Il controllo del risultato aiuta a evitare conferme sbagliate."},{"cat":"PC","level":"Medio","q":"Il PC mostra un codice non valido. Cosa fai?","a":["Ricontrolli l'etichetta richiesta e segui la procedura","Forzi la conferma","Scrivi un codice casuale"],"ok":0,"why":"Un codice non valido non va forzato."},{"cat":"PC","level":"Medio","q":"Durante il picking il PC/scanner mostra un ordine di scansione diverso da quello che ricordi. Cosa segui?","a":["Il flusso mostrato dal dispositivo","La memoria personale","Un ordine casuale"],"ok":0,"why":"Il dispositivo e la procedura ufficiale hanno la priorità."},{"cat":"PC","level":"Difficile","q":"Il programma sembra bloccato e non conferma la lavorazione. Qual è la scelta migliore?","a":["Evitare conferme ripetute e seguire la procedura di supporto","Premere continuamente Invio","Spegnere tutto senza avvisare"],"ok":0,"why":"Conferme ripetute possono creare errori o duplicazioni; va usato il supporto previsto."}];
+
+document.querySelectorAll(".tab").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(btn.dataset.tab).classList.add("active");
+});
+
+function updateClock(){
+  const n=new Date();
+  document.getElementById("clock").textContent=n.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  document.getElementById("dateNow").textContent=n.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"});
+}
+updateClock();setInterval(updateClock,1000);
+
+document.getElementById("refreshApp").onclick=async()=>{
+  const s=document.getElementById("refreshStatus");
+  s.textContent="Aggiorno…";
+  try{
+    if("caches" in window){
+      const names=await caches.keys();
+      await Promise.all(names.map(n=>caches.delete(n)));
+    }
+    const reg=await navigator.serviceWorker?.getRegistration();
+    if(reg)await reg.update();
+    s.textContent="Aggiornato ✅";
+    setTimeout(()=>location.reload(),350);
+  }catch(e){s.textContent="Errore aggiornamento";}
+};
+
+
+let deferredInstallPrompt=null;
+const installBtn=document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  installBtn.style.display="inline-block";
+});
+
+installBtn.onclick=async()=>{
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try{ await deferredInstallPrompt.userChoice; }catch{}
+    deferredInstallPrompt=null;
+    return;
+  }
+  alert("Su PC usa Chrome o Edge e scegli 'Installa app' dal menu del browser. Su iPhone usa Safari > Condividi > Aggiungi alla schermata Home.");
+};
+
+document.getElementById("installPcBtn").onclick=async()=>{
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try{ await deferredInstallPrompt.userChoice; }catch{}
+    deferredInstallPrompt=null;
+  }else{
+    alert("Su PC usa Chrome o Edge e scegli 'Installa app' dal menu del browser.");
+  }
+};
+
+document.getElementById("goScannerPc").onclick=()=>{
+  document.querySelector('[data-tab="scanner"]').click();
+};
+
+document.getElementById("goVoicePc").onclick=()=>{
+  document.querySelector('[data-tab="assistente"]').click();
+};
+
+window.addEventListener("appinstalled",()=>{
+  document.getElementById("refreshStatus").textContent="App installata ✅";
+});
+
+
+document.getElementById("notifyBtn").onclick=async()=>{
+  if(!("Notification" in window))return alert("Notifiche non supportate su questo dispositivo/browser.");
+  const p=await Notification.requestPermission();
+  alert(p==="granted"?"Notifiche attivate ✅":"Autorizzazione non concessa.");
+};
+
+// Checklist
+const tasks=["Indossa i DPI richiesti","Controlla la postazione","Accedi allo scanner/dispositivo","Verifica la prima attività assegnata","Mantieni ordine e sicurezza","Segnala anomalie o merce danneggiata","Riordina la postazione a fine turno"];
+const todayTasks=document.getElementById("todayTasks");
+function renderTasks(){
+  const saved=JSON.parse(localStorage.getItem("warehouseTasks")||"[]");
+  todayTasks.innerHTML="";
+  tasks.forEach((t,i)=>{
+    const row=document.createElement("label");
+    row.className="task";
+    row.innerHTML=`<input type="checkbox" data-i="${i}" ${saved.includes(i)?"checked":""}><div><b>${t}</b></div>`;
+    todayTasks.appendChild(row);
+  });
+  updateProgress();
+}
+function updateProgress(){
+  const checks=[...todayTasks.querySelectorAll("input")];
+  const done=checks.filter(c=>c.checked).length;
+  const pct=Math.round(done/checks.length*100);
+  document.getElementById("progress").style.width=pct+"%";
+  document.getElementById("progressText").textContent=pct+"% completato";
+  localStorage.setItem("warehouseTasks",JSON.stringify(checks.filter(c=>c.checked).map(c=>+c.dataset.i)));
+}
+todayTasks.addEventListener("change",updateProgress);
+document.getElementById("resetDay").onclick=()=>{localStorage.removeItem("warehouseTasks");renderTasks()};
+document.getElementById("completeAll").onclick=()=>{todayTasks.querySelectorAll("input").forEach(c=>c.checked=true);updateProgress()};
+
+// Counters
+function getCounters(){return JSON.parse(localStorage.getItem("warehouseCounters")||'{"pieces":0,"packages":0}')}
+function drawCounters(){
+  const c=getCounters();
+  document.getElementById("piecesCount").textContent=c.pieces||0;
+  document.getElementById("packagesCount").textContent=c.packages||0;
+  document.getElementById("scanCount").textContent=JSON.parse(localStorage.getItem("barcodeHistory")||"[]").length;
+}
+document.querySelectorAll("[data-counter]").forEach(b=>b.onclick=()=>{
+  const c=getCounters(),k=b.dataset.counter,d=Number(b.dataset.delta);
+  c[k]=Math.max(0,(c[k]||0)+d);
+  localStorage.setItem("warehouseCounters",JSON.stringify(c));
+  drawCounters();
+});
+document.getElementById("resetCounters").onclick=()=>{localStorage.removeItem("warehouseCounters");drawCounters()};
+
+
+// Preferiti mansioni/processi
+function favoriteStore(){
+  return JSON.parse(localStorage.getItem("warehouseFavorites") || "[]");
+}
+
+function favoriteKeyForCard(card){
+  const titleEl=card.querySelector("h3") || card.querySelector(".dutyPad b");
+  return titleEl ? titleEl.textContent.trim() : "";
+}
+
+function favoriteDescription(card){
+  const duty=card.querySelector(".dutyPad .sub");
+  if(duty) return duty.textContent.trim();
+  const firstSub=card.querySelector(".sub");
+  return firstSub ? firstSub.textContent.trim() : "Processo di magazzino";
+}
+
+function toggleFavorite(card,button){
+  const key=favoriteKeyForCard(card);
+  if(!key)return;
+  let favs=favoriteStore();
+  const i=favs.findIndex(x=>x.key===key);
+  if(i>=0){
+    favs.splice(i,1);
+    button.classList.remove("active");
+    button.textContent="☆";
+  }else{
+    favs.push({key,description:favoriteDescription(card)});
+    button.classList.add("active");
+    button.textContent="★";
+  }
+  localStorage.setItem("warehouseFavorites",JSON.stringify(favs));
+  renderFavorites();
+}
+
+function setupFavoriteButtons(){
+  const cards=[...document.querySelectorAll("#mansioni .dutyCard, #mansioni .card")];
+  const saved=favoriteStore().map(x=>x.key);
+  cards.forEach(card=>{
+    if(card.classList.contains("warning"))return;
+    if(card.querySelector(".favBtn"))return;
+    const title=card.querySelector("h3") || card.querySelector(".dutyPad b");
+    if(!title)return;
+    const key=title.textContent.trim();
+    const btn=document.createElement("button");
+    btn.className="favBtn"+(saved.includes(key)?" active":"");
+    btn.type="button";
+    btn.textContent=saved.includes(key)?"★":"☆";
+    btn.title="Aggiungi ai preferiti";
+    btn.onclick=e=>{e.stopPropagation();toggleFavorite(card,btn)};
+    if(title.parentElement) title.parentElement.insertBefore(btn,title);
+  });
+}
+
+function renderFavorites(){
+  const box=document.getElementById("favoritesList");
+  const favs=favoriteStore();
+  if(!favs.length){
+    box.innerHTML='<div class="card sub">Nessun preferito salvato.</div>';
+    return;
+  }
+  box.innerHTML=favs.map((f,i)=>`
+    <div class="favoriteItem">
+      <b>${f.key}</b>
+      <div class="sub" style="margin-top:4px">${f.description||""}</div>
+      <button class="danger" data-remove-fav="${i}" style="margin-top:8px">Rimuovi</button>
+    </div>`).join("");
+  box.querySelectorAll("[data-remove-fav]").forEach(btn=>btn.onclick=()=>{
+    const favs=favoriteStore();
+    favs.splice(Number(btn.dataset.removeFav),1);
+    localStorage.setItem("warehouseFavorites",JSON.stringify(favs));
+    setupFavoriteButtons();
+    document.querySelectorAll(".favBtn").forEach(b=>{
+      const card=b.closest(".card");
+      const key=favoriteKeyForCard(card);
+      const yes=favoriteStore().some(x=>x.key===key);
+      b.textContent=yes?"★":"☆";
+      b.classList.toggle("active",yes);
+    });
+    renderFavorites();
+  });
+}
+
+
+
+function quizStatsStore(){
+  return JSON.parse(localStorage.getItem("warehouseQuizStats") || "[]");
+}
+
+function saveQuizStat(){
+  if(!quizSet.length)return;
+  const pct=Math.round((quizScore/quizSet.length)*100);
+  const stats=quizStatsStore();
+  stats.unshift({
+    date:new Date().toISOString(),
+    score:quizScore,
+    total:quizSet.length,
+    pct,
+    category:document.getElementById("quizCategory").value,
+    level:document.getElementById("quizLevel").value
+  });
+  localStorage.setItem("warehouseQuizStats",JSON.stringify(stats.slice(0,100)));
+  renderQuizStats();
+}
+
+function renderQuizStats(){
+  const stats=quizStatsStore();
+  const count=stats.length;
+  const avg=count?Math.round(stats.reduce((s,x)=>s+x.pct,0)/count):0;
+  const best=count?Math.max(...stats.map(x=>x.pct)):0;
+  document.getElementById("quizStatsCount").textContent=count;
+  document.getElementById("quizStatsAvg").textContent=avg+"%";
+  document.getElementById("quizStatsBest").textContent=best+"%";
+  const box=document.getElementById("quizStatsList");
+  if(!count){
+    box.textContent="Nessun quiz completato.";
+    return;
+  }
+  box.innerHTML=stats.slice(0,10).map(x=>{
+    const d=new Date(x.date).toLocaleString("it-IT");
+    return `<div class="shift"><span>${d}<br><span class="small">${x.category} • ${x.level}</span></span><b>${x.score}/${x.total} • ${x.pct}%</b></div>`;
+  }).join("");
+}
+
+document.getElementById("clearQuizStats").onclick=()=>{
+  localStorage.removeItem("warehouseQuizStats");
+  renderQuizStats();
+};
+
+
+// Quiz
+let quizSet=[],quizIndex=0,quizScore=0,quizAnswered=0,quizSeconds=30,quizInterval=null,quizLocked=false;
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function filteredQuiz(){
+  const cat=document.getElementById("quizCategory").value;
+  const lev=document.getElementById("quizLevel").value;
+  return quizBank.filter(q=>(cat==="Tutte"||q.cat===cat)&&(lev==="Tutti"||q.level===lev));
+}
+function newQuiz(){
+  let pool=filteredQuiz();
+  if(pool.length<1)pool=quizBank;
+  quizSet=shuffle(pool).slice(0,Math.min(10,pool.length));
+  quizIndex=0;quizScore=0;quizAnswered=0;
+  document.getElementById("quizFinal").style.display="none";
+  showQuiz();
+}
+function resetQuizTimer(){
+  if(quizInterval)clearInterval(quizInterval);
+  quizSeconds=30;
+  document.getElementById("quizTimer").textContent=quizSeconds;
+  quizInterval=setInterval(()=>{
+    quizSeconds--;
+    document.getElementById("quizTimer").textContent=quizSeconds;
+    if(quizSeconds<=0){
+      clearInterval(quizInterval);
+      timeoutQuestion();
+    }
+  },1000);
+}
+function showQuiz(){
+  if(quizIndex>=quizSet.length){finishQuiz();return}
+  quizLocked=false;
+  const q=quizSet[quizIndex],box=document.getElementById("quizBox");
+  document.getElementById("quizExplain").style.display="none";
+  document.getElementById("quizExplain").textContent="";
+  document.getElementById("quizPosition").textContent=`Domanda ${quizIndex+1}/${quizSet.length} • ${q.cat} • ${q.level}`;
+  document.getElementById("quizScore").textContent=`Punti ${quizScore}/${quizAnswered}`;
+  document.getElementById("quizProgress").style.width=(quizIndex/quizSet.length*100)+"%";
+  box.innerHTML=`<h3>${q.q}</h3>`+q.a.map((x,i)=>`<button class="quizOption" data-answer="${i}">${x}</button>`).join("");
+  box.querySelectorAll(".quizOption").forEach(btn=>btn.onclick=()=>answerQuiz(Number(btn.dataset.answer)));
+  resetQuizTimer();
+}
+function answerQuiz(ans){
+  if(quizLocked)return;
+  quizLocked=true;
+  if(quizInterval)clearInterval(quizInterval);
+  const q=quizSet[quizIndex],box=document.getElementById("quizBox");
+  quizAnswered++;
+  if(ans===q.ok)quizScore++;
+  box.querySelectorAll(".quizOption").forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ok)b.classList.add("correct");
+    if(i===ans&&ans!==q.ok)b.classList.add("wrong");
+  });
+  const ex=document.getElementById("quizExplain");
+  ex.innerHTML=`<b>${ans===q.ok?"✅ Risposta corretta":"❌ Risposta sbagliata"}</b><br>${q.why}`;
+  ex.style.display="block";
+  document.getElementById("quizScore").textContent=`Punti ${quizScore}/${quizAnswered}`;
+}
+function timeoutQuestion(){
+  if(quizLocked)return;
+  quizLocked=true;
+  const q=quizSet[quizIndex],box=document.getElementById("quizBox");
+  quizAnswered++;
+  box.querySelectorAll(".quizOption").forEach((b,i)=>{b.disabled=true;if(i===q.ok)b.classList.add("correct")});
+  const ex=document.getElementById("quizExplain");
+  ex.innerHTML=`<b>⏰ Tempo scaduto</b><br>${q.why}`;
+  ex.style.display="block";
+  document.getElementById("quizScore").textContent=`Punti ${quizScore}/${quizAnswered}`;
+}
+function nextQuestion(){
+  if(quizInterval)clearInterval(quizInterval);
+  quizIndex++;
+  showQuiz();
+}
+function finishQuiz(){
+  if(quizInterval)clearInterval(quizInterval);
+  document.getElementById("quizBox").innerHTML="";
+  document.getElementById("quizExplain").style.display="none";
+  document.getElementById("quizProgress").style.width="100%";
+  const f=document.getElementById("quizFinal");
+  f.style.display="block";
+  document.getElementById("quizFinalScore").textContent=`${quizScore}/${quizSet.length}`;
+  const pct=Math.round(quizScore/quizSet.length*100);
+  document.getElementById("quizFinalText").textContent=pct>=80?"Ottimo ripasso ✅":pct>=60?"Buon risultato. Ripassa le risposte sbagliate.":"Conviene ripassare le mansioni e riprovare.";
+  saveQuizStat();
+}
+document.getElementById("refreshQuiz").onclick=newQuiz;
+document.getElementById("restartQuiz").onclick=newQuiz;
+document.getElementById("newQuizAfterFinal").onclick=newQuiz;
+document.getElementById("nextQuiz").onclick=nextQuestion;
+document.getElementById("quizCategory").onchange=newQuiz;
+document.getElementById("quizLevel").onchange=newQuiz;
+
+// Barcode
+let scanStream=null,scanLoop=null,lastScanValue="",lastScanTime=0,lastScannedCode="",lastScanInfo=null,selectedItemPreset={kind:"",item:""};
+const knownBarcodeExamples={
+  "PROD-LATTE-001":{type:"Prodotto",item:"Latte",icon:"🥛",detail:"Esempio di prodotto singolo: latte.",next:"Se sei in picking, dopo controlli quantità/conferma. Se sei in stow, poi cerchi lo scaffale corretto."},
+  "UBI-A12-B-03":{type:"Scaffale / ubicazione",item:"Scaffale A12-B-03",icon:"🗂️",detail:"Posizione di scaffale o bin.",next:"Ubicazione letta: ora verifica o scansiona il prodotto richiesto, se previsto dal processo."},
+  "PAL-00458":{type:"Pancale / pallet / collo",item:"Pallet 00458",icon:"🪵",detail:"Unità di carico o pallet.",next:"Controlla contenuto, destinazione o passaggio successivo richiesto."},
+  "PACCO-TRK-7781":{type:"Etichetta / pacco",item:"Pacco spedizione",icon:"🏷️",detail:"Codice pacco o tracking di spedizione.",next:"Verifica etichetta, destinazione e integrità del pacco."}
+};
+function getBarcodeCatalog(){
+  try{return JSON.parse(localStorage.getItem("warehouseBarcodeCatalog")||"{}")}catch{return {}}
+}
+function saveCatalogEntry(code,item,type="",icon=""){
+  const c=(code||"").trim();
+  const name=(item||"").trim();
+  if(!c||!name)return false;
+  const cat=getBarcodeCatalog();
+  cat[c]={item:name,type:type||"Prodotto",icon:icon||iconForItem(name,type)};
+  localStorage.setItem("warehouseBarcodeCatalog",JSON.stringify(cat));
+  renderBarcodeCatalog();
+  return true;
+}
+function renderBarcodeCatalog(){
+  const box=document.getElementById("barcodeCatalogList");
+  if(!box)return;
+  const entries=Object.entries(getBarcodeCatalog());
+  if(!entries.length){box.textContent="Nessun nome ricordato.";return}
+  box.innerHTML=entries.slice(0,30).map(([code,x])=>`<div class="catalogItem"><span><b>${x.icon||"📦"} ${x.item}</b><br><span class="small">${code} • ${x.type||"Prodotto"}</span></span><button class="danger removeCatalogItem" data-code="${code}">Rimuovi</button></div>`).join("");
+  box.querySelectorAll(".removeCatalogItem").forEach(btn=>btn.onclick=()=>{
+    const cat=getBarcodeCatalog();delete cat[btn.dataset.code];localStorage.setItem("warehouseBarcodeCatalog",JSON.stringify(cat));renderBarcodeCatalog();
+  });
+}
+function iconForItem(item,type=""){
+  const s=((item||"")+" "+(type||"")).toLowerCase();
+  if(s.includes("latte")||s.includes("milk"))return "🥛";
+  if(s.includes("scaff")||s.includes("ubic")||s.includes("bin")||s.includes("slot"))return "🗂️";
+  if(s.includes("pallet")||s.includes("pancale"))return "🪵";
+  if(s.includes("pacco")||s.includes("tracking")||s.includes("etichetta"))return "🏷️";
+  if(s.includes("scat")||s.includes("collo")||s.includes("cartone"))return "📦";
+  return "📦";
+}
+function colorClassForType(type=""){
+  const t=type.toLowerCase();
+  if(t.includes("scaff")||t.includes("ubic"))return "shelf";
+  if(t.includes("pallet")||t.includes("pancale")||t.includes("collo"))return "pallet";
+  if(t.includes("pacco")||t.includes("etichetta"))return "package";
+  if(t.includes("prodotto"))return "product";
+  return "unknown";
+}
+function resultClassForType(type=""){
+  const c=colorClassForType(type);
+  return c==="product"?"scanResultProduct":c==="shelf"?"scanResultShelf":c==="pallet"?"scanResultPallet":c==="package"?"scanResultPackage":"scanResultUnknown";
+}
+function imageForInfo(info){
+  const s=((info?.item||"")+" "+(info?.type||"")).toLowerCase();
+  if(s.includes("latte")||s.includes("milk"))return "scanner-latte.jpg";
+  if(s.includes("scaff")||s.includes("ubic")||s.includes("bin")||s.includes("slot"))return "scanner-scaffale.jpg";
+  if(s.includes("pallet")||s.includes("pancale"))return "scanner-pallet.jpg";
+  if(s.includes("scat")||s.includes("collo")||s.includes("cartone")||s.includes("pacco"))return "scanner-scatolo.jpg";
+  if((info?.type||"").toLowerCase().includes("prodotto"))return "scanner-scatolo.jpg";
+  return "";
+}
+function voicePhraseForInfo(info){
+  const item=(info?.item||"").trim();
+  if(item && !/generico|verificare|non indicato/i.test(item))return `Hai scansionato ${item}`;
+  const t=(info?.type||"").toLowerCase();
+  if(t.includes("scaff")||t.includes("ubic"))return "Hai scansionato uno scaffale";
+  if(t.includes("pallet")||t.includes("pancale"))return "Hai scansionato un pallet";
+  if(t.includes("pacco")||t.includes("etichetta"))return "Hai scansionato un pacco";
+  return "Hai scansionato un prodotto";
+}
+let scanVoiceEnabled=localStorage.getItem("scanVoiceEnabled")!=="false";
+let lastScanInfoForVoice=null;
+function speakScanInfo(info,force=false){
+  lastScanInfoForVoice=info;
+  if((!scanVoiceEnabled&&!force)||!("speechSynthesis" in window)||!info)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(voicePhraseForInfo(info));u.lang="it-IT";u.rate=.95;
+  speechSynthesis.speak(u);
+}
+function refreshScanVoiceButton(){
+  const b=document.getElementById("toggleScanVoice");
+  if(b)b.textContent=scanVoiceEnabled?"🔊 Voce scanner: attiva":"🔇 Voce scanner: disattiva";
+}
+async function lookupFoodProduct(code){
+  if(!/^\d{8,14}$/.test(code||""))return null;
+  const sources=[
+    {name:"Open Food Facts",base:"https://world.openfoodfacts.org"},
+    {name:"Open Beauty Facts",base:"https://world.openbeautyfacts.org"},
+    {name:"Open Products Facts",base:"https://world.openproductsfacts.org"}
+  ];
+  for(const source of sources){
+    try{
+      const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),3000);
+      const url=`${source.base}/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_it,brands,image_front_small_url`;
+      const r=await fetch(url,{signal:ctrl.signal});clearTimeout(timer);
+      if(!r.ok)continue;
+      const data=await r.json();
+      if(data?.status!==1||!data.product)continue;
+      const p=data.product;const name=(p.product_name_it||p.product_name||"").trim();
+      if(!name)continue;
+      return {item:name,brand:(p.brands||"").trim(),image:(p.image_front_small_url||"").trim(),source:source.name};
+    }catch{}
+  }
+  return null;
+}
+function guessProductItem(c){
+  if(/LATTE|MILK/.test(c))return {item:"Latte",icon:"🥛"};
+  if(/BISC|COOKIE|BOX|SCAT|CARTON|CARTONE/.test(c))return {item:"Scatolo / scatola",icon:"📦"};
+  if(/ACQUA|WATER/.test(c))return {item:"Bottiglia acqua",icon:"🧴"};
+  if(/PASTA/.test(c))return {item:"Pasta",icon:"🍝"};
+  if(/SHAMP|DETER|SOAP/.test(c))return {item:"Flacone / detergente",icon:"🧴"};
+  return {item:"Articolo generico",icon:"📦"};
+}
+function classifyBarcode(code,userLabel=""){
+  const raw=(code||"").trim();
+  const c=raw.toUpperCase();
+  const label=(userLabel||"").trim();
+  const remembered=getBarcodeCatalog()[raw]||getBarcodeCatalog()[c];
+  if(remembered && !label){
+    return {type:remembered.type||"Prodotto",item:remembered.item,icon:remembered.icon||iconForItem(remembered.item,remembered.type),detail:"Nome ricordato nel catalogo personale.",next:"Segui il passaggio successivo mostrato dal dispositivo."};
+  }
+  if(knownBarcodeExamples[c]){
+    const k={...knownBarcodeExamples[c]};
+    if(label)k.item=label;
+    return k;
+  }
+  if(/^PROD-|^ART-|^SKU-/.test(c)){
+    const guess=guessProductItem(c);
+    return {type:"Prodotto",item:label||guess.item,icon:guess.icon,detail:"Sembra il codice di un articolo o prodotto singolo.",next:"Controlla quantità e articolo richiesto; poi segui il flusso di picking o stow mostrato dal dispositivo."};
+  }
+  if(/^UBI-|^BIN-|^SLOT-|^LOC-|^A\d{1,3}[-/][A-Z0-9]{1,6}[-/][A-Z0-9]{1,6}/.test(c)){
+    return {type:"Scaffale / ubicazione",item:label||"Scaffale / ubicazione",icon:"🗂️",detail:"Sembra una posizione, uno scaffale o una ubicazione di magazzino.",next:"Di solito dopo questa scansione verifichi o scansioni il prodotto richiesto, oppure confermi la posizione."};
+  }
+  if(/^PAL-|^PANC-|^COLLO-|^TOTE-/.test(c)){
+    const isCollo=/^COLLO-/.test(c);
+    return {type:"Pancale / pallet / collo",item:label||(isCollo?"Collo / contenitore":"Pallet / pancale"),icon:isCollo?"📦":"🪵",detail:"Sembra il codice di un pallet, pancale, collo o contenitore.",next:"Controlla contenuto, destinazione e fase successiva del processo."};
+  }
+  if(/^PACCO-|^TRK-|^SHIP-|^RESO-/.test(c)){
+    return {type:"Etichetta / pacco",item:label||"Pacco / etichetta",icon:"🏷️",detail:"Sembra un codice di spedizione, pacco o etichetta.",next:"Verifica etichetta, tracking o destinazione prima di proseguire."};
+  }
+  if(/^\d{8,14}$/.test(c)){
+    const guess=guessProductItem(label||c);
+    return {type:"Prodotto (probabile)",item:label||guess.item,icon:guess.icon,detail:"È un codice numerico nel formato tipico EAN/UPC, quindi probabilmente è un prodotto.",next:"Se non sai se è latte, scatolo o altro, puoi scriverlo nel campo nome per salvarlo nello storico."};
+  }
+  return {type:"Codice generico / da verificare",item:label||"Oggetto da verificare",icon:"❓",detail:"Formato non riconosciuto con certezza. Controlla la schermata del dispositivo o la procedura del reparto.",next:"Segui sempre ciò che chiede lo scanner/PC: prodotto, scaffale, collo, pallet o etichetta."};
+}
+function updateSelectedScanObject(kind,item){
+  selectedItemPreset={kind:kind||"",item:item||""};
+  const txt=kind||item?`Oggetto rapido selezionato: ${kind?kind+" • ":""}${item||""}`:"Oggetto rapido selezionato: nessuno";
+  const el=document.getElementById("selectedScanObject");
+  if(el)el.textContent=txt;
+}
+function renderBarcodeHistory(){
+  let items=JSON.parse(localStorage.getItem("barcodeHistory")||"[]");
+  const q=(document.getElementById("scanHistorySearch")?.value||"").trim().toLowerCase();
+  const filter=document.getElementById("scanHistoryFilter")?.value||"all";
+  const sort=document.getElementById("scanHistorySort")?.value||"newest";
+  if(q)items=items.filter(x=>`${x.code||""} ${x.item||""} ${x.type||""}`.toLowerCase().includes(q));
+  if(filter!=="all")items=items.filter(x=>colorClassForType(x.type)===filter);
+  if(sort==="oldest")items=[...items].reverse();
+  if(sort==="name")items=[...items].sort((a,b)=>(a.item||a.code||"").localeCompare(b.item||b.code||"","it"));
+  const box=document.getElementById("barcodeHistory");
+  const shown=items.slice(0,40);
+  box.innerHTML=shown.length?shown.map(x=>{
+    const cls=colorClassForType(x.type);
+    return `<div class="scanHistoryRow"><div><b>${x.icon||""} ${x.item||"Oggetto non indicato"}</b><div class="small" style="margin-top:3px">${x.code||""}</div><div class="scanHistoryMeta"><span class="scanTag ${cls}">${x.type||"Tipo non rilevato"}</span></div></div><span class="small" style="text-align:right">${x.time||""}</span></div>`;
+  }).join(""):"Nessun codice corrispondente.";
+  const count=document.getElementById("scanHistoryCount");
+  if(count)count.textContent=`${items.length} ${items.length===1?"scansione":"scansioni"}`;
+  drawCounters();
+}
+
+async function saveCode(code,meta={}){
+  if(!code)return;
+  const now=Date.now();
+  if(code===lastScanValue && now-lastScanTime<4000){
+    const st=document.getElementById("scanStatus");
+    if(st)st.textContent="Scansione duplicata ignorata • attendi qualche secondo per registrare di nuovo lo stesso codice.";
+    return;
+  }
+  lastScanValue=code;lastScanTime=now;lastScannedCode=code;
+  const field=document.getElementById("scanItemName");
+  const label=(meta.userLabel||field?.value||selectedItemPreset.item||"").trim();
+  let info=classifyBarcode(code,label);
+  const remembered=getBarcodeCatalog()[code]||getBarcodeCatalog()[code.toUpperCase()];
+  if(label){
+    if(selectedItemPreset.kind)info.type=selectedItemPreset.kind;
+    info.item=label;info.icon=iconForItem(label,info.type);
+    saveCatalogEntry(code,label,info.type,info.icon);
+  }else if(!remembered && /^\d{8,14}$/.test(code)){
+    const st=document.getElementById("scanStatus");
+    if(st)st.textContent="Codice letto • cerco il nome nei cataloghi online…";
+    const found=await lookupFoodProduct(code);
+    if(found){
+      info={...info,type:"Prodotto",item:found.item,icon:iconForItem(found.item,"Prodotto"),detail:`Prodotto trovato online${found.source?" su "+found.source:""}${found.brand?" • Marca: "+found.brand:""}.`,next:"Controlla articolo e quantità richiesti dal dispositivo.",remoteImage:found.image};
+      saveCatalogEntry(code,info.item,info.type,info.icon);
+      if(st)st.textContent="Prodotto riconosciuto dal catalogo ✅";
+    }else if(st)st.textContent="Codice letto • nome non trovato nei cataloghi: prova “Riconosci oggetto” oppure inserisci il nome e fallo ricordare.";
+  }
+  lastScanInfo=info;
+  const items=JSON.parse(localStorage.getItem("barcodeHistory")||"[]");
+  items.unshift({code,time:new Date().toLocaleString("it-IT"),type:info.type,item:info.item,icon:info.icon});
+  localStorage.setItem("barcodeHistory",JSON.stringify(items.slice(0,30)));
+  document.getElementById("scanResult").textContent="Codice: "+code;
+  updateScanTypeUI(code,info.item,info);
+  renderBarcodeHistory();
+  speakScanInfo(info);
+  if(field)field.value="";
+  updateSelectedScanObject("","");
+}
+async function detectLoop(detector,video){
+  if(!scanStream)return;
+  try{
+    const codes=await detector.detect(video);
+    if(codes?.[0]?.rawValue)void saveCode(codes[0].rawValue);
+  }catch{}
+  scanLoop=requestAnimationFrame(()=>detectLoop(detector,video));
+}
+async function startScanner(){
+  const st=document.getElementById("scanStatus");
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error("Fotocamera non disponibile.");
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});
+    const v=document.getElementById("scanVideo");v.srcObject=scanStream;await v.play();
+    if("BarcodeDetector" in window){
+      const formats=await BarcodeDetector.getSupportedFormats().catch(()=>[]);
+      const detector=new BarcodeDetector({formats:formats.length?formats:undefined});
+      st.textContent="Fotocamera attiva • lettura automatica.";
+      detectLoop(detector,v);
+    }else st.textContent="Fotocamera attiva. Lettura automatica non supportata: usa il campo manuale.";
+  }catch(e){st.textContent=e.message}
+}
+function stopScanner(){
+  if(scanLoop)cancelAnimationFrame(scanLoop);scanLoop=null;
+  if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;
+  document.getElementById("scanVideo").srcObject=null;
+}
+document.getElementById("startScan").onclick=startScanner;
+document.getElementById("stopScan").onclick=stopScanner;
+document.querySelectorAll(".itemPresetBtn").forEach(btn=>btn.onclick=()=>{
+  const kind=btn.dataset.kind||"";
+  const item=btn.dataset.item||"";
+  const input=document.getElementById("scanItemName");
+  if(input && !input.value.trim())input.value=item;
+  updateSelectedScanObject(kind,item);
+});
+document.getElementById("saveBarcode").onclick=()=>{
+  const i=document.getElementById("manualBarcode");
+  if(i.value.trim()){void saveCode(i.value.trim());i.value=""}
+};
+document.getElementById("rememberLastItem").onclick=()=>{
+  const name=document.getElementById("scanItemName").value.trim();
+  if(!lastScannedCode)return alert("Prima scansiona un codice.");
+  if(!name)return alert("Scrivi prima il nome, per esempio Latte o Scatolo.");
+  const base=lastScanInfo||classifyBarcode(lastScannedCode,name);
+  const type=selectedItemPreset.kind||base.type||"Prodotto";
+  const icon=iconForItem(name,type);
+  saveCatalogEntry(lastScannedCode,name,type,icon);
+  lastScanInfo={...base,item:name,type,icon};
+  const hist=JSON.parse(localStorage.getItem("barcodeHistory")||"[]");
+  const pos=hist.findIndex(x=>x.code===lastScannedCode);
+  if(pos>=0){hist[pos]={...hist[pos],item:name,type,icon};localStorage.setItem("barcodeHistory",JSON.stringify(hist));renderBarcodeHistory();}
+  updateScanTypeUI(lastScannedCode,name,lastScanInfo);
+  speakScanInfo(lastScanInfo,true);
+  document.getElementById("scanStatus").textContent=`Nome ricordato: ${name} ✅`;
+  document.getElementById("scanItemName").value="";
+  updateSelectedScanObject("","");
+};
+document.getElementById("clearBarcodeCatalog").onclick=()=>{
+  localStorage.removeItem("warehouseBarcodeCatalog");renderBarcodeCatalog();
+};
+document.getElementById("toggleScanVoice").onclick=()=>{
+  scanVoiceEnabled=!scanVoiceEnabled;localStorage.setItem("scanVoiceEnabled",String(scanVoiceEnabled));refreshScanVoiceButton();
+  if(scanVoiceEnabled&&lastScanInfoForVoice)speakScanInfo(lastScanInfoForVoice,true);
+};
+document.getElementById("speakLastScan").onclick=()=>{
+  if(lastScanInfoForVoice)speakScanInfo(lastScanInfoForVoice,true);else alert("Prima scansiona un codice.");
+};
+// Cronologia, ricerca codici ed errori scanner
+["scanHistorySearch","scanHistoryFilter","scanHistorySort"].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener(id==="scanHistorySearch"?"input":"change",renderBarcodeHistory);
+});
+document.getElementById("clearScanHistory")?.addEventListener("click",()=>{
+  if(confirm("Vuoi cancellare tutta la cronologia delle scansioni?")){
+    localStorage.removeItem("barcodeHistory");renderBarcodeHistory();
+  }
+});
+function searchSavedCodes(){
+  const q=(document.getElementById("savedCodeSearch")?.value||"").trim().toLowerCase();
+  const out=document.getElementById("savedCodeSearchResult");
+  if(!q){out.textContent="Inserisci un codice o un nome da cercare.";return;}
+  const hist=JSON.parse(localStorage.getItem("barcodeHistory")||"[]");
+  const catalog=getBarcodeCatalog();
+  const map=new Map();
+  hist.forEach(x=>{
+    const hay=`${x.code||""} ${x.item||""} ${x.type||""}`.toLowerCase();
+    if(hay.includes(q))map.set(x.code,{code:x.code,item:x.item||"Oggetto non indicato",type:x.type||"Tipo non rilevato",icon:x.icon||"",where:"Cronologia"});
+  });
+  Object.entries(catalog).forEach(([code,x])=>{
+    const hay=`${code} ${x.item||""} ${x.type||""}`.toLowerCase();
+    if(hay.includes(q))map.set(code,{code,item:x.item||"Oggetto ricordato",type:x.type||"Tipo non rilevato",icon:x.icon||"",where:"Catalogo personale"});
+  });
+  const rows=[...map.values()].slice(0,20);
+  out.innerHTML=rows.length?rows.map(x=>`<div class="scanSearchHit"><b>${x.icon||""} ${x.item}</b><div class="small">${x.code} • ${x.type} • ${x.where}</div><button class="secondary useFoundCode" data-code="${x.code}" data-item="${String(x.item).replace(/"/g,'&quot;')}" style="margin-top:7px">Usa questo codice</button></div>`).join(""):"Nessun codice trovato.";
+  out.querySelectorAll(".useFoundCode").forEach(btn=>btn.onclick=()=>{
+    document.getElementById("manualBarcode").value=btn.dataset.code||"";
+    document.getElementById("scanItemName").value=btn.dataset.item||"";
+    document.getElementById("scanResult").textContent=`Codice pronto: ${btn.dataset.code||""}`;
+    updateScanTypeUI(btn.dataset.code||"",btn.dataset.item||"");
+    document.getElementById("manualBarcode").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+}
+document.getElementById("runSavedCodeSearch")?.addEventListener("click",searchSavedCodes);
+document.getElementById("savedCodeSearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")searchSavedCodes()});
+document.querySelectorAll(".errorHelpBtn").forEach(btn=>btn.onclick=()=>{
+  document.getElementById("scannerErrorHelp").innerHTML=`<b>${btn.dataset.errTitle}</b><br>${btn.dataset.errText}`;
+});
+
+// Turn timer
+let elapsed=0,timerId=null,startedAt=null;
+function drawTimer(){
+  const total=elapsed+(timerId?Date.now()-startedAt:0),s=Math.floor(total/1000);
+  document.getElementById("timer").textContent=[Math.floor(s/3600),Math.floor((s%3600)/60),s%60].map(v=>String(v).padStart(2,"0")).join(":");
+}
+document.getElementById("startTimer").onclick=()=>{if(!timerId){startedAt=Date.now();timerId=setInterval(drawTimer,1000);drawTimer()}};
+document.getElementById("pauseTimer").onclick=()=>{if(timerId){elapsed+=Date.now()-startedAt;clearInterval(timerId);timerId=null;drawTimer()}};
+document.getElementById("resetTimer").onclick=()=>{if(timerId)clearInterval(timerId);timerId=null;elapsed=0;startedAt=null;drawTimer()};
+
+// Break timer
+let breakSeconds=15*60,breakId=null;
+function drawBreak(){const h=String(Math.floor(breakSeconds/3600)).padStart(2,"0"),m=String(Math.floor((breakSeconds%3600)/60)).padStart(2,"0"),s=String(breakSeconds%60).padStart(2,"0");document.getElementById("breakTimer").textContent=`${h}:${m}:${s}`}
+document.querySelectorAll("[data-break]").forEach(b=>b.onclick=()=>{breakSeconds=Number(b.dataset.break)*60;drawBreak()});
+document.getElementById("pauseStart").onclick=()=>{
+  if(breakId)return;
+  document.getElementById("pauseStatus").textContent="Pausa in corso…";
+  breakId=setInterval(()=>{
+    if(breakSeconds>0){breakSeconds--;drawBreak()}
+    else{clearInterval(breakId);breakId=null;document.getElementById("pauseStatus").textContent="Pausa terminata ✅";if("Notification" in window&&Notification.permission==="granted")new Notification("Pausa terminata",{body:"È ora di riprendere il turno.",icon:"icon-192.png"})}
+  },1000)
+};
+document.getElementById("pauseStop").onclick=()=>{if(breakId)clearInterval(breakId);breakId=null;document.getElementById("pauseStatus").textContent="Timer fermato."};
+
+// Shifts
+function renderShifts(){
+  const shifts=JSON.parse(localStorage.getItem("warehouseShifts")||"[]").sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById("shiftList").innerHTML=shifts.length?shifts.map(s=>`<div class="shift"><div><b>${s.date}</b><div>${s.type}${s.hours?" • "+s.hours:""}</div></div><button class="danger" onclick="deleteShift('${s.id}')">🗑️</button></div>`).join(""):"Nessun turno.";
+}
+window.deleteShift=id=>{let s=JSON.parse(localStorage.getItem("warehouseShifts")||"[]").filter(x=>x.id!==id);localStorage.setItem("warehouseShifts",JSON.stringify(s));renderShifts()};
+document.getElementById("addShift").onclick=()=>{
+  const date=document.getElementById("shiftDate").value;if(!date)return;
+  const s=JSON.parse(localStorage.getItem("warehouseShifts")||"[]");
+  s.push({id:String(Date.now()),date,type:document.getElementById("shiftType").value,hours:document.getElementById("shiftHours").value.trim()});
+  localStorage.setItem("warehouseShifts",JSON.stringify(s));renderShifts();
+};
+document.getElementById("shiftDate").value=new Date().toISOString().slice(0,10);
+
+// Assistant
+function answerLocal(q){
+  const t=q.toLowerCase();
+  if((t.includes("picking")||t.includes("pick")) && (t.includes("prima")||t.includes("scaff")||t.includes("prodotto")))return "Nel picking, in molti esempi si controlla o si scansiona prima l'ubicazione/scaffale e poi il prodotto o la quantità. Però la regola migliore è seguire sempre la schermata dello scanner.";
+  if((t.includes("stow")||t.includes("stocc")) && (t.includes("prima")||t.includes("scaff")||t.includes("prodotto")))return "Nello stow, in molti esempi si scansiona prima il prodotto e poi l'ubicazione/scaffale dove lo posizioni. Se il dispositivo chiede un ordine diverso, segui il dispositivo.";
+  if(t.includes("picking")||t.includes("pick"))return "Nel picking segui lo scanner, raggiungi l'ubicazione, verifica articolo e quantità, poi conferma secondo la procedura. In molti casi scaffale prima e prodotto dopo.";
+  if(t.includes("stow")||t.includes("stocc"))return "Nello stow posizioni l'articolo nell'ubicazione indicata, controllando codice, quantità e stabilità. In molti casi prodotto prima e scaffale dopo.";
+  if(t.includes("packing")||t.includes("imball"))return "Nel packing: leggi l'ordine, verifica articoli e quantità, scegli l'imballaggio previsto, proteggi il contenuto, chiudi, applica l'etichetta leggibile e conferma sul dispositivo.";
+  if(t.includes("smist"))return "Nello smistamento: identifica il pacco, leggi la destinazione, posizionalo nell'area corretta e conferma le scansioni richieste. Un'etichetta illeggibile va gestita secondo procedura.";
+  if(t.includes("ricezione")||t.includes("scarico"))return "In ricezione: identifica il collo, controlla condizioni e quantità, scansiona quando richiesto, segnala anomalie e instrada la merce nell'area indicata.";
+  if(t.includes("errore")||t.includes("sbagli")||t.includes("mismatch"))return "Se trovi un errore, non forzare la conferma. Ricontrolla codice, quantità e ubicazione e usa la procedura prevista per mismatch, mancanza, danno o etichetta illeggibile.";
+  if((t.includes("pc")||t.includes("computer")) && (t.includes("picking")||t.includes("preliev")))return "Sul PC durante il picking: leggi l'ubicazione, scansiona ciò che il sistema chiede, verifica prodotto e quantità e poi conferma. Se il programma mostra un ordine diverso, segui quello.";
+  if((t.includes("pc")||t.includes("computer")) && (t.includes("stow")||t.includes("stocc")))return "Sul PC durante lo stow: identifica il prodotto, controlla l'ubicazione consentita, scansiona l'ubicazione richiesta, posiziona l'articolo e conferma.";
+  if((t.includes("pc")||t.includes("computer")) && (t.includes("packing")||t.includes("imball")))return "Sul PC durante il packing: apri l'ordine, verifica/scansiona gli articoli, segui le indicazioni di imballaggio, applica l'etichetta prevista e conferma la lavorazione.";
+  if(t.includes("pc")||t.includes("computer"))return "Uso PC: accedi con le credenziali assegnate, apri il programma della postazione, leggi ciò che richiede, scansiona il codice corretto, ricontrolla i dati e conferma solo se coincidono. In caso di errore non forzare.";
+  if((t.includes("codici finti")||t.includes("codice finto")||t.includes("esempio codice")) && (t.includes("scanner")||t.includes("barcode")||t.includes("scansion")))return "Puoi usare esempi come PROD-LATTE-001 per un prodotto, UBI-A12-B-03 per uno scaffale/ubicazione, PAL-00458 per un pancale e PACCO-TRK-7781 per una etichetta pacco.";
+  if((t.includes("latte")||t.includes("scaffale")||t.includes("pancale")||t.includes("pallet")) && (t.includes("scanner")||t.includes("barcode")||t.includes("scansion")))return "Nel barcode puoi avere esempi diversi: prodotto come latte o pasta, scaffale/ubicazione, pancale/pallet oppure etichetta pacco. Guarda sempre cosa richiede il dispositivo prima di confermare.";
+  if((t.includes("prodotto")||t.includes("scaffale")) && (t.includes("passo")||t.includes("ordine")||t.includes("prima")) && (t.includes("scanner")||t.includes("barcode")))return "Esempio pratico: nel picking spesso si scansiona prima lo scaffale e poi il prodotto. Nello stow spesso si scansiona prima il prodotto e poi lo scaffale. Però la regola finale è seguire sempre la schermata del dispositivo.";
+  if(t.includes("scanner")||t.includes("barcode"))return "Leggi prima l'istruzione sul dispositivo, poi scansiona il codice richiesto. Se non sai se viene prima scaffale o prodotto, controlla la schermata e non andare a memoria. Esempi comuni: prodotto (latte), scaffale/ubicazione, pancale/pallet, etichetta pacco.";
+  if(t.includes("sicurezza")||t.includes("dpi"))return "Usa i DPI richiesti, mantieni libere le vie di passaggio e segnala rischi o attrezzature difettose.";
+  if(t.includes("pausa"))return "La sezione Pause ha timer da 15 e 30 minuti. Gli orari reali dipendono sempre dalle regole ufficiali del turno.";
+  return "Posso aiutarti con picking, stow, packing, ricezione, smistamento, scanner, qualità, sicurezza e pause.";
+}
+document.getElementById("askAssistant").onclick=()=>{const q=document.getElementById("assistantInput").value.trim();if(q)document.getElementById("assistantAnswer").textContent=answerLocal(q)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+document.getElementById("speakAssistant").onclick=()=>{
+  if(!SR)return document.getElementById("assistantStatus").textContent="Riconoscimento vocale non supportato.";
+  const r=new SR();r.lang="it-IT";r.interimResults=false;
+  document.getElementById("assistantStatus").textContent="Ti ascolto…";
+  r.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById("assistantInput").value=t;document.getElementById("assistantAnswer").textContent=answerLocal(t);document.getElementById("assistantStatus").textContent="Domanda riconosciuta."};
+  r.onerror=()=>document.getElementById("assistantStatus").textContent="Non sono riuscito a riconoscere la voce.";
+  r.start();
+};
+document.getElementById("readAssistant").onclick=()=>{if(!("speechSynthesis" in window))return;const t=document.getElementById("assistantAnswer").textContent;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";speechSynthesis.speak(u)};
+
+
+// Riepilogo turno stampabile / PDF
+function escapeReportHtml(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+document.getElementById("exportShiftPdf").onclick=()=>{
+  const status=document.getElementById("reportStatus");
+  const checks=[...document.querySelectorAll("#todayTasks input[type=checkbox]")];
+  const completed=checks.filter(c=>c.checked).map(c=>tasks[Number(c.dataset.i)]);
+  const counters=getCounters();
+  const barcodeCount=JSON.parse(localStorage.getItem("barcodeHistory")||"[]").length;
+  const notesText=localStorage.getItem("warehouseNotes")||"";
+  const today=new Date().toISOString().slice(0,10);
+  const shifts=JSON.parse(localStorage.getItem("warehouseShifts")||"[]");
+  const shift=shifts.find(s=>s.date===today);
+  const latestQuiz=quizStatsStore()[0];
+  const turnoTime=document.getElementById("timer").textContent;
+
+  const report=`
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riepilogo turno magazzino</title>
+<style>
+body{font-family:Arial,sans-serif;margin:32px;color:#111}
+h1{margin-bottom:4px}
+small{color:#555}
+.box{border:1px solid #ccc;border-radius:10px;padding:12px;margin:12px 0}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}
+ul{padding-left:20px}
+@media print{button{display:none}body{margin:16mm}}
+
+.virtualStage{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#152130,#0f161f);margin-top:10px}
+.virtualFloor{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(180deg,#2a3139,#171c22)}
+.virtualRack{position:absolute;top:16%;bottom:30%;width:13%;border:3px solid #65707c;border-radius:8px;background:repeating-linear-gradient(180deg,#2f3943 0 8px,#111820 8px 44px)}
+.virtualRack.r1{left:4%}.virtualRack.r2{left:23%}.virtualRack.r3{right:23%}.virtualRack.r4{right:4%}
+.virtualStation{position:absolute;bottom:10%;width:15%;height:18%;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;text-align:center;font-size:10px;font-weight:900;padding:4px}
+.virtualStation.s1{left:2%}.virtualStation.s2{left:22%}.virtualStation.s3{left:42%}.virtualStation.s4{left:62%}.virtualStation.s5{left:82%}
+.virtualAvatar{position:absolute;left:6%;bottom:25%;width:76px;height:76px;border-radius:50%;object-fit:cover;border:4px solid var(--accent);box-shadow:0 8px 24px #0008;transition:left .8s ease,transform .35s ease;z-index:4;background:#222}
+.virtualAvatar.work{transform:scale(1.06)}
+.virtualBubble{position:absolute;left:4%;top:4%;right:4%;padding:10px 12px;background:#0d1117dd;border:1px solid var(--line);border-radius:12px;z-index:5}
+.virtualBubble b{display:block;font-size:18px;margin-bottom:3px}
+.virtualProgress{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin-top:10px}
+.virtualProgress>div{height:100%;width:0;background:var(--accent);transition:.4s}
+.virtualSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.virtualStepBtn{padding:8px 6px;font-size:11px;background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.virtualStepBtn.active{background:var(--accent);color:#111;border-color:var(--accent)}
+@media(min-width:760px){.virtualAvatar{width:92px;height:92px}.virtualStation{font-size:12px}.virtualSteps{grid-template-columns:repeat(6,1fr)}}
+
+</style>
+</head>
+<body>
+<h1>📦 Riepilogo turno</h1>
+<small>${escapeReportHtml(new Date().toLocaleString("it-IT"))}</small>
+
+<div class="box">
+<b>Turno salvato:</b> ${shift?escapeReportHtml(shift.type+" "+(shift.hours||"")):"Nessun turno salvato per oggi"}<br>
+<b>Tempo cronometro:</b> ${escapeReportHtml(turnoTime)}
+</div>
+
+<div class="box">
+<h3>Checklist completata</h3>
+<ul>${completed.length?completed.map(x=>`<li>${escapeReportHtml(x)}</li>`).join(""):"<li>Nessuna attività completata</li>"}</ul>
+</div>
+
+<div class="box">
+<h3>Contatori</h3>
+<table>
+<tr><th>Pezzi</th><td>${Number(counters.pieces||0)}</td></tr>
+<tr><th>Pacchi</th><td>${Number(counters.packages||0)}</td></tr>
+<tr><th>Barcode salvati</th><td>${barcodeCount}</td></tr>
+</table>
+</div>
+
+<div class="box">
+<h3>Ultimo quiz</h3>
+${latestQuiz?`${latestQuiz.score}/${latestQuiz.total} • ${latestQuiz.pct}% • ${escapeReportHtml(latestQuiz.category)} • ${escapeReportHtml(latestQuiz.level)}`:"Nessun quiz completato"}
+</div>
+
+<div class="box">
+<h3>Note</h3>
+<div style="white-space:pre-wrap">${escapeReportHtml(notesText)||"Nessuna nota"}</div>
+</div>
+
+<button onclick="window.print()">📄 Salva / Stampa PDF</button>
+<script>setTimeout(()=>window.print(),500)<\/script>
+</body>
+</html>`;
+
+  const w=window.open("","_blank");
+  if(!w){
+    status.textContent="Il browser ha bloccato la finestra PDF. Consenti i popup e riprova.";
+    return;
+  }
+  w.document.open();
+  w.document.write(report);
+  w.document.close();
+  status.textContent="Riepilogo aperto. Nel menu di stampa scegli “Salva come PDF”.";
+};
+
+
+document.querySelectorAll(".scanExampleBtn").forEach(btn=>btn.onclick=()=>{
+  document.getElementById("scanExampleResult").innerHTML=`<b>${btn.dataset.title}</b><br>${btn.dataset.text}`;
+});
+
+
+let visionModel=null,visionModelLoading=null,lastVisualInfo=null;
+function normalizeVisionLabel(s){return (s||"").toLowerCase()}
+function mapVisionPredictions(preds){
+  const joined=preds.map(p=>normalizeVisionLabel(p.className)).join(" | ");
+  const top=preds[0]||{className:"",probability:0};
+  const score=Math.round((top.probability||0)*100);
+  const has=(words)=>words.some(w=>joined.includes(w));
+  if(has(["milk can","milk","carton of milk"]))return {type:"Prodotto",item:"Latte / contenitore latte",icon:"🥛",confidence:score,detail:"La fotocamera AI vede un oggetto compatibile con latte o un contenitore di latte.",next:"Se hai appena letto un barcode, puoi associare questo nome al codice."};
+  if(has(["bookcase","shelf","rack","wardrobe","medicine chest","china cabinet"]))return {type:"Scaffale / ubicazione",item:"Scaffale / struttura",icon:"🗂️",confidence:score,detail:"La fotocamera AI vede una struttura simile a scaffale o ripiano.",next:"Verifica il codice ubicazione mostrato dal dispositivo."};
+  if(has(["crate","wooden box","chest"]))return {type:"Pancale / pallet / collo",item:"Pallet / cassa / unità di carico",icon:"🪵",confidence:score,detail:"La fotocamera AI vede una cassa o unità di carico; potrebbe essere un pallet o un collo.",next:"Controlla l'etichetta del pallet/collo per confermare."};
+  if(has(["carton","packet","box","envelope","package","binder","shoe box"]))return {type:"Prodotto",item:"Scatolo / confezione",icon:"📦",confidence:score,detail:"La fotocamera AI vede una scatola o confezione.",next:"Controlla se il dispositivo richiede il prodotto singolo o il collo/scatolo."};
+  if(has(["water bottle","bottle","jug"]))return {type:"Prodotto",item:"Bottiglia / flacone",icon:"🧴",confidence:score,detail:"La fotocamera AI vede una bottiglia o flacone.",next:"Verifica il barcode e la quantità richiesta."};
+  return {type:"Oggetto da verificare",item:top.className?top.className:"Non riconosciuto",icon:"👁️",confidence:score,detail:"La fotocamera AI non riesce a ricondurre con sicurezza l'immagine a latte, scatolo, scaffale o pallet.",next:"Avvicina l'oggetto, migliora la luce oppure usa il nome manuale/catalogo personale."};
+}
+async function ensureVisionModel(){
+  if(visionModel)return visionModel;
+  if(visionModelLoading)return visionModelLoading;
+  const diag=document.getElementById("scanDiagnostic");
+  visionModelLoading=(async()=>{
+    if(typeof mobilenet==="undefined")throw Error("Modulo AI visivo non caricato. Serve una connessione Internet.");
+    if(diag)diag.textContent="Diagnostica: caricamento modello visivo AI…";
+    const model=await mobilenet.load({version:2,alpha:1.0});
+    visionModel=model;
+    if(diag)diag.textContent="Diagnostica: modello visivo AI caricato ✅";
+    return model;
+  })().catch(e=>{visionModelLoading=null;if(diag)diag.textContent="Diagnostica AI: "+e.message;throw e});
+  return visionModelLoading;
+}
+async function recognizeVisualObject(){
+  const result=document.getElementById("visualRecognitionResult");
+  const list=document.getElementById("visualPredictionList");
+  try{
+    if(!scanStream){result.textContent="Avvio fotocamera…";await startScanner()}
+    const video=document.getElementById("scanVideo");
+    if(!video?.videoWidth)throw Error("Fotocamera non pronta. Attendi un secondo e riprova.");
+    result.textContent="Riconoscimento visivo in corso…";
+    const model=await ensureVisionModel();
+    const preds=await model.classify(video,5);
+    const info=mapVisionPredictions(preds);
+    lastVisualInfo=info;
+    result.className="resultBox "+resultClassForType(info.type);
+    result.innerHTML=`<b>Oggetto visto:</b> ${info.icon} ${info.item}<br><b>Affidabilità indicativa:</b> ${info.confidence}%<br>${info.detail}`;
+    list.innerHTML=preds.slice(0,3).map(p=>`<div class="visionPred"><span>${p.className}</span><b>${Math.round(p.probability*100)}%</b></div>`).join("");
+    const field=document.getElementById("scanItemName");
+    if(field && !/verificare|non riconosciuto/i.test(info.item))field.value=info.item;
+    updateSelectedScanObject(info.type,info.item);
+    const code=lastScannedCode||"FOTO-AI";
+    updateScanTypeUI(code,info.item,info);
+    speakScanInfo(info);
+  }catch(e){
+    result.className="resultBox scanResultUnknown";
+    result.textContent="Riconoscimento visivo non disponibile: "+e.message;
+    list.innerHTML="";
+  }
+}
+
+function updateScanTypeUI(code,userLabel="",providedInfo=null){
+  const info=providedInfo||classifyBarcode(code,userLabel);
+  const el=document.getElementById("scanTypeResult");
+  el.className="resultBox "+resultClassForType(info.type);
+  el.innerHTML=`<b>Riconoscimento:</b> ${info.type}<br><b>Oggetto:</b> ${info.icon||""} ${info.item}<br><span class="small">Codice: ${code}</span><br>${info.detail}<br><div class="small" style="margin-top:6px"><b>Passo successivo tipico:</b> ${info.next||"Segui la schermata del dispositivo."}</div>`;
+  const hero=document.getElementById("scanObjectHero");
+  const name=document.getElementById("scanObjectName");
+  const type=document.getElementById("scanObjectType");
+  const img=document.getElementById("scanObjectImage");
+  hero.className="scanHero "+colorClassForType(info.type);
+  name.textContent=info.item||"Oggetto da verificare";
+  type.textContent=info.type||"Tipo non rilevato";
+  const src=info.remoteImage||imageForInfo(info);
+  if(src){img.src=src;img.style.display="block"}else{img.removeAttribute("src");img.style.display="none"}
+}
+
+document.querySelectorAll(".fakeCodeBtn").forEach(btn=>btn.onclick=()=>{
+  const code=btn.dataset.code, type=btn.dataset.type, item=btn.dataset.item||"", desc=btn.dataset.desc;
+  document.getElementById("manualBarcode").value=code;
+  if(item)document.getElementById("scanItemName").value=item;
+  updateSelectedScanObject(type,item);
+  document.getElementById("scanResult").innerHTML=`Codice esempio selezionato: <b>${code}</b>`;
+  document.getElementById("fakeCodeResult").innerHTML=`<b>${code}</b><br>Tipo: <b>${type}</b><br>Oggetto: <b>${item||"Esempio"}</b><br>${desc}`;
+  updateScanTypeUI(code,item);
+});
+
+
+document.getElementById("recognizeVisualObject").onclick=()=>{void recognizeVisualObject()};
+document.getElementById("useVisualForLastCode").onclick=()=>{
+  if(!lastScannedCode)return alert("Prima scansiona un barcode.");
+  if(!lastVisualInfo)return alert("Prima premi “Riconosci oggetto”.");
+  const name=(lastVisualInfo.item||"").trim();
+  if(!name||/verificare|non riconosciuto/i.test(name))return alert("Il riconoscimento visivo non è abbastanza chiaro. Scrivi il nome manualmente.");
+  saveCatalogEntry(lastScannedCode,name,lastVisualInfo.type,lastVisualInfo.icon);
+  const field=document.getElementById("scanItemName");if(field)field.value=name;
+  updateScanTypeUI(lastScannedCode,name,lastVisualInfo);
+  speakScanInfo(lastVisualInfo,true);
+  alert("Nome associato al barcode ✅");
+};
+
+const scannerQuizPool=[
+  {q:"Se il dispositivo ti chiede una posizione come A12-B-03, cosa stai scansionando?",o:["Prodotto","Scaffale / ubicazione","Pausa","PC login"],a:1,e:"A12-B-03 è un esempio di scaffale o ubicazione."},
+  {q:"Nel picking, quale ordine è molto comune?",o:["Prodotto poi scaffale","Scaffale poi prodotto","Pausa poi prodotto","Pallet poi login PC"],a:1,e:"Nel picking spesso si scansiona prima lo scaffale e poi il prodotto."},
+  {q:"Nel processo di stow / stoccaggio, quale ordine è spesso comune?",o:["Prodotto poi scaffale","Scaffale poi prodotto","Solo il prodotto","Solo il pancale"],a:0,e:"Nello stow spesso si scansiona prima il prodotto e poi la posizione."},
+  {q:"Un codice come PAL-00458 di solito indica:",o:["Uno scaffale","Un prodotto","Un pancale / pallet","Una pausa"],a:2,e:"PAL richiama un pancale o pallet."},
+  {q:"Un codice numerico di 13 cifre è spesso:",o:["Un prodotto EAN","Una password PC","Una pausa","Un reparto"],a:0,e:"Un codice numerico di 8-14 cifre è spesso un barcode prodotto."},
+  {q:"Se non sei sicuro se scansionare prima prodotto o scaffale, cosa fai?",o:["Vai a memoria","Segui sempre la schermata del dispositivo","Chiedi al cliente","Ignori il messaggio"],a:1,e:"La regola finale è seguire sempre la schermata dello scanner o la procedura del reparto."},
+  {q:"PACCO-TRK-7781 è più simile a:",o:["Etichetta / pacco","Scaffale","Prodotto fresco","Turno pausa"],a:0,e:"TRK o PACCO richiamano una etichetta o un pacco di spedizione."},
+  {q:"BIN-7D-21 è più probabilmente:",o:["Una ubicazione","Un prodotto","Un carrello","Una notifica"],a:0,e:"BIN è tipico di una ubicazione o scaffale."}
+];
+let scannerQuizCurrent=null;
+function loadScannerQuizStats(){
+  return JSON.parse(localStorage.getItem("scannerQuizStats")||'{"right":0,"total":0}');
+}
+function renderScannerQuizStats(){
+  const s=loadScannerQuizStats();
+  document.getElementById("scannerQuizStats").textContent=`Punteggio quiz scanner: ${s.right}/${s.total}`;
+}
+function newScannerQuiz(){
+  scannerQuizCurrent=scannerQuizPool[Math.floor(Math.random()*scannerQuizPool.length)];
+  document.getElementById("scannerQuizQuestion").innerHTML=`<b>Domanda:</b> ${scannerQuizCurrent.q}`;
+  document.getElementById("scannerQuizFeedback").textContent="Scegli una risposta.";
+  const box=document.getElementById("scannerQuizOptions");
+  box.innerHTML="";
+  scannerQuizCurrent.o.forEach((opt,i)=>{
+    const b=document.createElement("button");
+    b.className="secondary";
+    b.textContent=opt;
+    b.onclick=()=>answerScannerQuiz(i,b);
+    box.appendChild(b);
+  });
+}
+function answerScannerQuiz(i,btn){
+  if(!scannerQuizCurrent)return;
+  const stats=loadScannerQuizStats();
+  stats.total+=1;
+  const ok=i===scannerQuizCurrent.a;
+  if(ok)stats.right+=1;
+  localStorage.setItem("scannerQuizStats",JSON.stringify(stats));
+  document.querySelectorAll("#scannerQuizOptions button").forEach(b=>b.disabled=true);
+  btn.style.outline='3px solid '+(ok?'#22c55e':'#ef4444');
+  document.getElementById("scannerQuizFeedback").innerHTML=(ok?"✅ Risposta corretta. ":"❌ Risposta sbagliata. ")+scannerQuizCurrent.e;
+  renderScannerQuizStats();
+}
+
+document.getElementById("refreshScannerQuiz").onclick=newScannerQuiz;
+document.getElementById("nextScannerQuiz").onclick=newScannerQuiz;
+
+
+// Simulazione video virtuale
+const virtualScenes=[
+  {title:"1. Ricezione / Inbound",text:"La merce arriva, viene identificata e controllata prima di entrare nel flusso di magazzino.",tip:"Controlla collo, quantità e condizioni; scansiona solo quando richiesto.",pos:6,voice:"Ricezione. La merce arriva e viene controllata e identificata."},
+  {title:"2. Stow / Stoccaggio",text:"Il prodotto viene identificato e sistemato in una ubicazione adatta. In molti flussi si legge prima il prodotto e poi lo scaffale.",tip:"Esempio: prodotto prima, ubicazione dopo. Segui sempre la schermata reale.",pos:24,voice:"Stoccaggio. Identifica il prodotto e poi la posizione indicata dal dispositivo."},
+  {title:"3. Picking / Prelievo",text:"Il dispositivo indica dove andare. In molti flussi si verifica prima lo scaffale e poi il prodotto e la quantità.",tip:"Esempio: scaffale prima, prodotto dopo. Controlla sempre codice e quantità.",pos:44,voice:"Picking. Raggiungi la posizione, verifica lo scaffale, poi il prodotto e la quantità."},
+  {title:"4. Packing / Imballaggio",text:"Gli articoli vengono verificati, protetti e chiusi nell'imballaggio corretto.",tip:"Prima di chiudere: verifica articoli e quantità, poi applica l'etichetta leggibile.",pos:64,voice:"Packing. Controlla gli articoli, imballa e applica una etichetta leggibile."},
+  {title:"5. Scansione / Etichetta",text:"Il pacco o l'articolo viene letto con lo scanner e il sistema conferma codice, destinazione o fase successiva.",tip:"Se il codice non coincide, non forzare la conferma: segui la procedura per l'errore.",pos:73,voice:"Scansione. Leggi il codice richiesto e controlla che il risultato sia corretto."},
+  {title:"6. Smistamento / Uscita",text:"Il pacco viene indirizzato alla zona corretta e prosegue verso la spedizione.",tip:"Controlla etichetta e destinazione prima di instradare il pacco.",pos:84,voice:"Smistamento. Controlla la destinazione e instrada il pacco verso l'uscita."}
+];
+let virtualIndex=0,virtualTimer=null,virtualVoiceEnabled=true;
+function speakVirtualScene(){
+  if(!virtualVoiceEnabled||!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(virtualScenes[virtualIndex].voice);
+  u.lang="it-IT";u.rate=.95;speechSynthesis.speak(u);
+}
+function renderVirtualScene(speak=false){
+  const s=virtualScenes[virtualIndex];
+  const av=document.getElementById("virtualAvatar");
+  document.getElementById("virtualTitle").textContent=s.title;
+  document.getElementById("virtualText").textContent=s.text;
+  document.getElementById("virtualTip").textContent="💡 "+s.tip;
+  av.style.left=s.pos+"%";av.classList.add("work");setTimeout(()=>av.classList.remove("work"),380);
+  document.getElementById("virtualProgressBar").style.width=((virtualIndex+1)/virtualScenes.length*100)+"%";
+  document.querySelectorAll(".virtualStepBtn").forEach((b,i)=>b.classList.toggle("active",i===virtualIndex));
+  if(speak)speakVirtualScene();
+}
+function buildVirtualSteps(){
+  const box=document.getElementById("virtualSteps");
+  box.innerHTML=virtualScenes.map((s,i)=>`<button class="virtualStepBtn" data-vstep="${i}">${i+1}. ${s.title.split(". ")[1]}</button>`).join("");
+  box.querySelectorAll("[data-vstep]").forEach(b=>b.onclick=()=>{virtualIndex=Number(b.dataset.vstep);renderVirtualScene(true)});
+}
+function startVirtual(){
+  if(virtualTimer)return;
+  renderVirtualScene(true);
+  virtualTimer=setInterval(()=>{virtualIndex=(virtualIndex+1)%virtualScenes.length;renderVirtualScene(true)},6500);
+}
+function pauseVirtual(){if(virtualTimer){clearInterval(virtualTimer);virtualTimer=null}if("speechSynthesis" in window)speechSynthesis.cancel()}
+document.getElementById("virtualPlay").onclick=startVirtual;
+document.getElementById("virtualPause").onclick=pauseVirtual;
+document.getElementById("virtualPrev").onclick=()=>{pauseVirtual();virtualIndex=(virtualIndex-1+virtualScenes.length)%virtualScenes.length;renderVirtualScene(true)};
+document.getElementById("virtualNext").onclick=()=>{pauseVirtual();virtualIndex=(virtualIndex+1)%virtualScenes.length;renderVirtualScene(true)};
+document.getElementById("virtualVoice").onclick=e=>{virtualVoiceEnabled=!virtualVoiceEnabled;e.currentTarget.textContent=virtualVoiceEnabled?"🔊 Voce ON":"🔇 Voce OFF";if(!virtualVoiceEnabled&&"speechSynthesis" in window)speechSynthesis.cancel()};
+buildVirtualSteps();renderVirtualScene(false);
+
+// Notes
+const notes=document.getElementById("notes");notes.value=localStorage.getItem("warehouseNotes")||"";
+document.getElementById("saveNotes").onclick=()=>{localStorage.setItem("warehouseNotes",notes.value);document.getElementById("noteStatus").textContent="Note salvate ✅"};
+document.getElementById("clearNotes").onclick=()=>{notes.value="";localStorage.removeItem("warehouseNotes");document.getElementById("noteStatus").textContent="Note cancellate"};
+document.getElementById("shareNotes").onclick=async()=>{
+  const text=notes.value.trim();if(!text)return;
+  try{if(navigator.share)await navigator.share({title:"Note turno magazzino",text});else{await navigator.clipboard.writeText(text);document.getElementById("noteStatus").textContent="Note copiate."}}catch{}
+};
+
+renderTasks();drawCounters();newQuiz();renderBarcodeHistory();drawTimer();drawBreak();renderShifts();setupFavoriteButtons();renderFavorites();renderQuizStats();renderScannerQuizStats();newScannerQuiz();renderBarcodeCatalog();refreshScanVoiceButton();
+
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js?v=21");
+</script>
+</body>
+</html>
