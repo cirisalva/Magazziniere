@@ -88,6 +88,24 @@ video.scan{width:100%;max-height:300px;background:#000;border-radius:14px}
 .visualScanCard .pad{padding:10px}
 .catalogItem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .catalogItem:last-child{border-bottom:0}
+.qtyBox{margin-top:12px;padding:14px;border-radius:18px;border:1px solid #2d6a48;background:linear-gradient(180deg,#0d2b20,#0a2119)}
+.qtyTop{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.qtyProduct{font-size:1.2rem;font-weight:900;color:#dfffea}
+.qtyTarget{font-size:2rem;font-weight:1000;color:#6df59a;line-height:1}
+.qtyControls{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin-top:10px}
+.qtyControls button{font-size:1.3rem;padding:10px}
+.qtyDone{font-size:1.5rem;font-weight:1000;text-align:center;background:#081a14;border:1px solid #2f7450;border-radius:13px;padding:10px}
+.qtyQuick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.qtyQuick button{padding:8px 4px}
+@media(max-width:520px){.qtyTop{grid-template-columns:1fr}.qtyTarget{text-align:left}.qtyQuick{grid-template-columns:repeat(5,1fr)}}
+.priceBox{margin-top:12px;padding:14px;border-radius:18px;border:1px solid #8a6b22;background:linear-gradient(180deg,#2b220d,#211a09)}
+.priceTop{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.priceProduct{font-size:1.1rem;font-weight:900;color:#fff6cf}
+.priceCurrent{font-size:1.9rem;font-weight:1000;color:#ffd65a;line-height:1}
+.priceHistoryRow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #5b491c}
+.priceHistoryRow:last-child{border-bottom:0}
+.priceUp{color:#ff9f8f;font-weight:900}.priceDown{color:#73e6a0;font-weight:900}.priceSame{color:#d9e2ec;font-weight:900}
+@media(max-width:520px){.priceTop{grid-template-columns:1fr}.priceCurrent{text-align:left}}
 
 .visionBox{border-left:6px solid #35c46a;background:#10251a}
 .visionPredictions{display:grid;gap:6px;margin-top:8px}
@@ -162,7 +180,7 @@ video.scan{width:100%;max-height:300px;background:#000;border-radius:14px}
     <button class="primary" id="refreshApp">🔄 Aggiorna app</button>
     <button class="secondary" id="notifyBtn">🔔 Notifiche</button>
     <button class="secondary" id="installBtn">💻 Installa app</button>
-    <span class="sub" id="refreshStatus" style="align-self:center">v21.0 • Fotocopiatrice • Video reale + simulazione virtuale • Scanner AI • Voce • Quiz • PDF</span>
+    <span class="sub" id="refreshStatus" style="align-self:center">v23.0 • Barcode: prodotto + quantità + prezzi • Fotocopiatrice • Video • Scanner AI • Voce • Quiz • PDF</span>
   </div>
 </header>
 
@@ -427,6 +445,60 @@ video.scan{width:100%;max-height:300px;background:#000;border-radius:14px}
         <div class="sub" id="scanObjectType">In attesa di scansione</div>
       </div>
     </div>
+    <div class="qtyBox" id="scanQuantityBox" style="display:none">
+      <h3 style="margin:0 0 10px">📦 Prodotto e quantità da inserire</h3>
+      <div class="qtyTop">
+        <div>
+          <div class="small">Prodotto</div>
+          <div class="qtyProduct" id="scanQuantityProduct">—</div>
+          <div class="small" id="scanQuantityCode">—</div>
+        </div>
+        <div>
+          <div class="small">Quantità richiesta</div>
+          <div class="qtyTarget" id="scanQuantityTarget">—</div>
+        </div>
+      </div>
+      <div class="sub" style="margin-top:10px">Se la quantità non arriva da un sistema di lavoro collegato, puoi impostarla per l'esercitazione e salvarla per quel barcode.</div>
+      <div class="row" style="margin-top:9px">
+        <input id="scanTargetQuantityInput" type="number" min="1" max="999" inputmode="numeric" placeholder="Quantità richiesta, es. 4">
+        <button class="secondary" id="saveTargetQuantity">💾 Salva quantità</button>
+      </div>
+      <div class="small" style="margin-top:12px">Quantità già inserita</div>
+      <div class="qtyControls">
+        <button class="secondary" id="scanQtyMinus">−</button>
+        <div class="qtyDone" id="scanQuantityDone">0</div>
+        <button class="primary" id="scanQtyPlus">+</button>
+      </div>
+      <div class="qtyQuick">
+        <button class="secondary scanQtyQuick" data-qty="1">1</button>
+        <button class="secondary scanQtyQuick" data-qty="2">2</button>
+        <button class="secondary scanQtyQuick" data-qty="3">3</button>
+        <button class="secondary scanQtyQuick" data-qty="5">5</button>
+        <button class="secondary scanQtyQuick" data-qty="10">10</button>
+      </div>
+      <button class="green" id="confirmScanQuantity" style="width:100%;margin-top:10px">✅ Conferma quantità inserita</button>
+      <div class="resultBox" id="scanQuantityStatus" style="margin-top:10px">Scansiona un prodotto per vedere la quantità richiesta.</div>
+    </div>
+    <div class="priceBox" id="scanPriceBox" style="display:none">
+      <h3 style="margin:0 0 10px">💶 Aggiornamento prezzo prodotto</h3>
+      <div class="priceTop">
+        <div>
+          <div class="small">Prodotto</div>
+          <div class="priceProduct" id="scanPriceProduct">—</div>
+          <div class="small" id="scanPriceCode">—</div>
+        </div>
+        <div>
+          <div class="small">Prezzo salvato</div>
+          <div class="priceCurrent" id="scanPriceCurrent">—</div>
+        </div>
+      </div>
+      <div class="sub" style="margin-top:10px">Il barcode identifica il prodotto, ma normalmente <b>non contiene il prezzo</b>. Per l'esercitazione puoi inserire il prezzo mostrato dal gestionale, dal PC o dall'etichetta.</div>
+      <div class="row" style="margin-top:9px">
+        <input id="scanNewPriceInput" type="number" min="0.01" max="99999" step="0.01" inputmode="decimal" placeholder="Nuovo prezzo, es. 2,49">
+        <button class="yellow" id="saveProductPrice">💾 Aggiorna prezzo</button>
+      </div>
+      <div class="resultBox" id="scanPriceStatus" style="margin-top:10px">Scansiona un prodotto per vedere o aggiornare il prezzo.</div>
+    </div>
     <div class="row" style="margin-top:10px">
       <button class="primary" id="toggleScanVoice">🔊 Voce scanner: attiva</button>
       <button class="secondary" id="speakLastScan">🗣️ Ripeti voce</button>
@@ -489,6 +561,13 @@ video.scan{width:100%;max-height:300px;background:#000;border-radius:14px}
     <button class="secondary errorHelpBtn" data-err-title="Prodotto o scaffale?" data-err-text="Guarda cosa chiede lo scanner reale. Nel picking spesso viene verificato prima lo scaffale e poi il prodotto; nello stow spesso prodotto prima e scaffale dopo. Ma il dispositivo ha sempre la priorità.">🗂️ Prodotto o scaffale?</button>
     <div id="scannerErrorHelp" class="resultBox" style="margin-top:10px">Seleziona un errore per vedere la soluzione.</div>
   </div>
+  <div class="card">
+    <h3>💶 Cronologia aggiornamenti prezzo</h3>
+    <div class="sub">Ultime variazioni prezzo salvate nell'app per esercitarti.</div>
+    <div id="priceHistoryList" class="sub" style="margin-top:8px">Nessun prezzo aggiornato.</div>
+    <button class="danger" id="clearPriceHistory" style="margin-top:10px">🗑️ Svuota cronologia prezzi</button>
+  </div>
+
   <div class="card">
     <h3>📚 Catalogo personale barcode</h3>
     <div class="sub">Quando associ un nome a un barcode, l'app lo ricorda. Alla prossima scansione potrà dire subito “Hai scansionato latte”, “scatolo”, ecc.</div>
@@ -834,7 +913,8 @@ video.scan{width:100%;max-height:300px;background:#000;border-radius:14px}
 </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js">renderPriceHistory();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
 
 <script>
@@ -1188,7 +1268,7 @@ document.getElementById("quizLevel").onchange=newQuiz;
 // Barcode
 let scanStream=null,scanLoop=null,lastScanValue="",lastScanTime=0,lastScannedCode="",lastScanInfo=null,selectedItemPreset={kind:"",item:""};
 const knownBarcodeExamples={
-  "PROD-LATTE-001":{type:"Prodotto",item:"Latte",icon:"🥛",detail:"Esempio di prodotto singolo: latte.",next:"Se sei in picking, dopo controlli quantità/conferma. Se sei in stow, poi cerchi lo scaffale corretto."},
+  "PROD-LATTE-001":{type:"Prodotto",item:"Latte",icon:"🥛",quantity:4,detail:"Esempio di prodotto singolo: latte.",next:"Se sei in picking, dopo controlli quantità/conferma. Se sei in stow, poi cerchi lo scaffale corretto."},
   "UBI-A12-B-03":{type:"Scaffale / ubicazione",item:"Scaffale A12-B-03",icon:"🗂️",detail:"Posizione di scaffale o bin.",next:"Ubicazione letta: ora verifica o scansiona il prodotto richiesto, se previsto dal processo."},
   "PAL-00458":{type:"Pancale / pallet / collo",item:"Pallet 00458",icon:"🪵",detail:"Unità di carico o pallet.",next:"Controlla contenuto, destinazione o passaggio successivo richiesto."},
   "PACCO-TRK-7781":{type:"Etichetta / pacco",item:"Pacco spedizione",icon:"🏷️",detail:"Codice pacco o tracking di spedizione.",next:"Verifica etichetta, destinazione e integrità del pacco."}
@@ -1201,7 +1281,8 @@ function saveCatalogEntry(code,item,type="",icon=""){
   const name=(item||"").trim();
   if(!c||!name)return false;
   const cat=getBarcodeCatalog();
-  cat[c]={item:name,type:type||"Prodotto",icon:icon||iconForItem(name,type)};
+  const previous=cat[c]||{};
+  cat[c]={item:name,type:type||"Prodotto",icon:icon||iconForItem(name,type),quantity:previous.quantity||null,price:previous.price||null,priceUpdatedAt:previous.priceUpdatedAt||null};
   localStorage.setItem("warehouseBarcodeCatalog",JSON.stringify(cat));
   renderBarcodeCatalog();
   return true;
@@ -1211,7 +1292,7 @@ function renderBarcodeCatalog(){
   if(!box)return;
   const entries=Object.entries(getBarcodeCatalog());
   if(!entries.length){box.textContent="Nessun nome ricordato.";return}
-  box.innerHTML=entries.slice(0,30).map(([code,x])=>`<div class="catalogItem"><span><b>${x.icon||"📦"} ${x.item}</b><br><span class="small">${code} • ${x.type||"Prodotto"}</span></span><button class="danger removeCatalogItem" data-code="${code}">Rimuovi</button></div>`).join("");
+  box.innerHTML=entries.slice(0,30).map(([code,x])=>`<div class="catalogItem"><span><b>${x.icon||"📦"} ${x.item}</b><br><span class="small">${code} • ${x.type||"Prodotto"}${x.quantity?` • Quantità: ${x.quantity}`:""}${Number(x.price)>0?` • Prezzo: € ${Number(x.price).toFixed(2).replace(".",",")}`:""}</span></span><button class="danger removeCatalogItem" data-code="${code}">Rimuovi</button></div>`).join("");
   box.querySelectorAll(".removeCatalogItem").forEach(btn=>btn.onclick=()=>{
     const cat=getBarcodeCatalog();delete cat[btn.dataset.code];localStorage.setItem("warehouseBarcodeCatalog",JSON.stringify(cat));renderBarcodeCatalog();
   });
@@ -1248,7 +1329,8 @@ function imageForInfo(info){
 }
 function voicePhraseForInfo(info){
   const item=(info?.item||"").trim();
-  if(item && !/generico|verificare|non indicato/i.test(item))return `Hai scansionato ${item}`;
+  const q=Number(info?.quantity||0);
+  if(item && !/generico|verificare|non indicato/i.test(item))return q>0?`Hai scansionato ${item}. Quantità da inserire ${q}`:`Hai scansionato ${item}`;
   const t=(info?.type||"").toLowerCase();
   if(t.includes("scaff")||t.includes("ubic"))return "Hai scansionato uno scaffale";
   if(t.includes("pallet")||t.includes("pancale"))return "Hai scansionato un pallet";
@@ -1304,7 +1386,7 @@ function classifyBarcode(code,userLabel=""){
   const label=(userLabel||"").trim();
   const remembered=getBarcodeCatalog()[raw]||getBarcodeCatalog()[c];
   if(remembered && !label){
-    return {type:remembered.type||"Prodotto",item:remembered.item,icon:remembered.icon||iconForItem(remembered.item,remembered.type),detail:"Nome ricordato nel catalogo personale.",next:"Segui il passaggio successivo mostrato dal dispositivo."};
+    return {type:remembered.type||"Prodotto",item:remembered.item,icon:remembered.icon||iconForItem(remembered.item,remembered.type),quantity:remembered.quantity||null,detail:"Nome ricordato nel catalogo personale.",next:"Segui il passaggio successivo mostrato dal dispositivo."};
   }
   if(knownBarcodeExamples[c]){
     const k={...knownBarcodeExamples[c]};
@@ -1384,6 +1466,8 @@ async function saveCode(code,meta={}){
       if(st)st.textContent="Prodotto riconosciuto dal catalogo ✅";
     }else if(st)st.textContent="Codice letto • nome non trovato nei cataloghi: prova “Riconosci oggetto” oppure inserisci il nome e fallo ricordare.";
   }
+  const qtySaved=savedQuantityForCode(code,info);
+  if(qtySaved)info.quantity=qtySaved;
   lastScanInfo=info;
   const items=JSON.parse(localStorage.getItem("barcodeHistory")||"[]");
   items.unshift({code,time:new Date().toLocaleString("it-IT"),type:info.type,item:info.item,icon:info.icon});
@@ -1743,6 +1827,156 @@ async function recognizeVisualObject(){
   }
 }
 
+let scanEnteredQuantity=0;
+function productLike(info){
+  const t=(info?.type||"").toLowerCase();
+  return t.includes("prodotto");
+}
+function savedQuantityForCode(code,info=null){
+  const cat=getBarcodeCatalog();
+  const row=cat[code]||cat[(code||"").toUpperCase()]||{};
+  return Number(row.quantity||info?.quantity||0)||0;
+}
+function renderScanQuantityDone(){
+  const el=document.getElementById("scanQuantityDone");
+  if(el)el.textContent=String(scanEnteredQuantity);
+}
+function updateScanQuantityPanel(code,info){
+  const box=document.getElementById("scanQuantityBox");
+  if(!box)return;
+  if(!productLike(info)){
+    box.style.display="none";
+    scanEnteredQuantity=0;
+    return;
+  }
+  box.style.display="block";
+  const qty=savedQuantityForCode(code,info);
+  document.getElementById("scanQuantityProduct").textContent=`${info?.icon||"📦"} ${info?.item||"Prodotto"}`;
+  document.getElementById("scanQuantityCode").textContent=`Barcode: ${code||"—"}`;
+  document.getElementById("scanQuantityTarget").textContent=qty>0?String(qty):"Non indicata";
+  document.getElementById("scanTargetQuantityInput").value=qty>0?String(qty):"";
+  scanEnteredQuantity=0;
+  renderScanQuantityDone();
+  document.getElementById("scanQuantityStatus").innerHTML=qty>0
+    ? `<b>Da inserire: ${qty}</b> ${qty===1?"pezzo":"pezzi"}. Usa + oppure i tasti rapidi mentre simuli l'inserimento.`
+    : `Quantità non disponibile dal solo barcode. Inseriscila sopra per l'esercitazione oppure segui la quantità mostrata dallo scanner/PC reale.`;
+}
+function saveQuantityForLastCode(){
+  if(!lastScannedCode)return alert("Prima scansiona un prodotto.");
+  const qty=Number(document.getElementById("scanTargetQuantityInput").value||0);
+  if(!Number.isInteger(qty)||qty<1||qty>999)return alert("Inserisci una quantità da 1 a 999.");
+  const info=lastScanInfo||classifyBarcode(lastScannedCode,document.getElementById("scanItemName")?.value||"");
+  if(!productLike(info))return alert("La quantità si salva per un prodotto.");
+  const cat=getBarcodeCatalog();
+  const old=cat[lastScannedCode]||{};
+  cat[lastScannedCode]={item:info.item||old.item||"Prodotto",type:info.type||old.type||"Prodotto",icon:info.icon||old.icon||"📦",quantity:qty,price:old.price||null,priceUpdatedAt:old.priceUpdatedAt||null};
+  localStorage.setItem("warehouseBarcodeCatalog",JSON.stringify(cat));
+  lastScanInfo={...info,quantity:qty};
+  document.getElementById("scanQuantityTarget").textContent=String(qty);
+  document.getElementById("scanQuantityStatus").innerHTML=`Quantità richiesta salvata: <b>${qty}</b> ✅`;
+  renderBarcodeCatalog();
+  speakScanInfo(lastScanInfo,true);
+}
+document.getElementById("saveTargetQuantity")?.addEventListener("click",saveQuantityForLastCode);
+document.getElementById("scanQtyMinus")?.addEventListener("click",()=>{scanEnteredQuantity=Math.max(0,scanEnteredQuantity-1);renderScanQuantityDone()});
+document.getElementById("scanQtyPlus")?.addEventListener("click",()=>{scanEnteredQuantity++;renderScanQuantityDone()});
+document.querySelectorAll(".scanQtyQuick").forEach(btn=>btn.addEventListener("click",()=>{scanEnteredQuantity+=Number(btn.dataset.qty||0);renderScanQuantityDone()}));
+document.getElementById("confirmScanQuantity")?.addEventListener("click",()=>{
+  const target=savedQuantityForCode(lastScannedCode,lastScanInfo);
+  const st=document.getElementById("scanQuantityStatus");
+  if(!lastScannedCode||!lastScanInfo||!productLike(lastScanInfo)){st.textContent="Prima scansiona un prodotto.";return;}
+  if(!target){st.innerHTML=`Hai indicato <b>${scanEnteredQuantity}</b>, ma la quantità richiesta non è stata impostata. Controlla lo scanner/PC reale.`;return;}
+  if(scanEnteredQuantity===target){st.innerHTML=`✅ Quantità corretta: <b>${scanEnteredQuantity}/${target}</b>. Esercitazione completata.`;beep?.(850);}
+  else if(scanEnteredQuantity<target){st.innerHTML=`⚠️ Ne mancano <b>${target-scanEnteredQuantity}</b>. Inseriti ${scanEnteredQuantity} su ${target}.`;}
+  else{st.innerHTML=`⚠️ Hai superato la quantità di <b>${scanEnteredQuantity-target}</b>. Inseriti ${scanEnteredQuantity} su ${target}.`;}
+});
+
+
+function moneyIT(value){
+  const n=Number(value||0);
+  return n>0?"€ "+n.toFixed(2).replace(".",","):"Non indicato";
+}
+function savedPriceForCode(code,info=null){
+  const cat=getBarcodeCatalog();
+  const row=cat[code]||cat[(code||"").toUpperCase()]||{};
+  return Number(row.price||info?.price||0)||0;
+}
+function getPriceHistory(){
+  try{return JSON.parse(localStorage.getItem("warehousePriceHistory")||"[]")}catch{return []}
+}
+function renderPriceHistory(){
+  const box=document.getElementById("priceHistoryList");
+  if(!box)return;
+  const rows=getPriceHistory();
+  if(!rows.length){box.textContent="Nessun prezzo aggiornato.";return;}
+  box.innerHTML=rows.slice(0,20).map(x=>{
+    const old=Number(x.oldPrice||0),nw=Number(x.newPrice||0),diff=nw-old;
+    const cls=old===0?"priceSame":diff>0?"priceUp":diff<0?"priceDown":"priceSame";
+    const change=old===0?"primo prezzo":diff>0?`+ € ${Math.abs(diff).toFixed(2).replace(".",",")}`:diff<0?`− € ${Math.abs(diff).toFixed(2).replace(".",",")}`:"invariato";
+    return `<div class="priceHistoryRow"><span><b>${x.icon||"📦"} ${x.item||"Prodotto"}</b><br><span class="small">${x.code} • ${new Date(x.date).toLocaleString("it-IT")}</span></span><span style="text-align:right"><b>${moneyIT(nw)}</b><br><span class="${cls}">${change}</span></span></div>`;
+  }).join("");
+}
+function updateScanPricePanel(code,info){
+  const box=document.getElementById("scanPriceBox");
+  if(!box)return;
+  if(!productLike(info)){
+    box.style.display="none";
+    return;
+  }
+  box.style.display="block";
+  const price=savedPriceForCode(code,info);
+  document.getElementById("scanPriceProduct").textContent=`${info?.icon||"📦"} ${info?.item||"Prodotto"}`;
+  document.getElementById("scanPriceCode").textContent=`Barcode: ${code||"—"}`;
+  document.getElementById("scanPriceCurrent").textContent=moneyIT(price);
+  document.getElementById("scanNewPriceInput").value="";
+  document.getElementById("scanPriceStatus").innerHTML=price>0
+    ? `Prezzo attualmente salvato: <b>${moneyIT(price)}</b>. Inserisci il nuovo prezzo se deve essere aggiornato.`
+    : `Nessun prezzo salvato per questo barcode. Inserisci il prezzo mostrato dal sistema o dall'etichetta.`;
+}
+function saveProductPriceForLastCode(){
+  if(!lastScannedCode)return alert("Prima scansiona un prodotto.");
+  const raw=String(document.getElementById("scanNewPriceInput").value||"").replace(",",".");
+  const price=Number(raw);
+  if(!Number.isFinite(price)||price<=0||price>99999)return alert("Inserisci un prezzo valido, ad esempio 2,49.");
+  const rounded=Math.round(price*100)/100;
+  const info=lastScanInfo||classifyBarcode(lastScannedCode,document.getElementById("scanItemName")?.value||"");
+  if(!productLike(info))return alert("Il prezzo si aggiorna per un prodotto.");
+  const cat=getBarcodeCatalog();
+  const old=cat[lastScannedCode]||{};
+  const oldPrice=Number(old.price||info.price||0)||0;
+  cat[lastScannedCode]={
+    item:info.item||old.item||"Prodotto",
+    type:info.type||old.type||"Prodotto",
+    icon:info.icon||old.icon||"📦",
+    quantity:old.quantity||info.quantity||null,
+    price:rounded,
+    priceUpdatedAt:new Date().toISOString()
+  };
+  localStorage.setItem("warehouseBarcodeCatalog",JSON.stringify(cat));
+  const history=getPriceHistory();
+  history.unshift({date:new Date().toISOString(),code:lastScannedCode,item:cat[lastScannedCode].item,icon:cat[lastScannedCode].icon,oldPrice,newPrice:rounded});
+  localStorage.setItem("warehousePriceHistory",JSON.stringify(history.slice(0,100)));
+  lastScanInfo={...info,price:rounded};
+  document.getElementById("scanPriceCurrent").textContent=moneyIT(rounded);
+  let msg=`✅ Prezzo aggiornato a <b>${moneyIT(rounded)}</b>.`;
+  if(oldPrice>0){
+    const diff=rounded-oldPrice;
+    const pct=oldPrice?Math.abs(diff/oldPrice*100):0;
+    if(diff>0)msg+=` Aumento di <b>€ ${diff.toFixed(2).replace(".",",")}</b> (${pct.toFixed(1).replace(".",",")}%).`;
+    else if(diff<0)msg+=` Riduzione di <b>€ ${Math.abs(diff).toFixed(2).replace(".",",")}</b> (${pct.toFixed(1).replace(".",",")}%).`;
+    else msg+=` Il prezzo è rimasto invariato.`;
+  }else msg+=` È il primo prezzo salvato per questo prodotto.`;
+  document.getElementById("scanPriceStatus").innerHTML=msg;
+  renderBarcodeCatalog();
+  renderPriceHistory();
+}
+document.getElementById("saveProductPrice")?.addEventListener("click",saveProductPriceForLastCode);
+document.getElementById("clearPriceHistory")?.addEventListener("click",()=>{
+  if(!confirm("Svuotare la cronologia degli aggiornamenti prezzo?"))return;
+  localStorage.removeItem("warehousePriceHistory");
+  renderPriceHistory();
+});
+
 function updateScanTypeUI(code,userLabel="",providedInfo=null){
   const info=providedInfo||classifyBarcode(code,userLabel);
   const el=document.getElementById("scanTypeResult");
@@ -1757,6 +1991,8 @@ function updateScanTypeUI(code,userLabel="",providedInfo=null){
   type.textContent=info.type||"Tipo non rilevato";
   const src=info.remoteImage||imageForInfo(info);
   if(src){img.src=src;img.style.display="block"}else{img.removeAttribute("src");img.style.display="none"}
+  updateScanQuantityPanel(code,info);
+  updateScanPricePanel(code,info);
 }
 
 document.querySelectorAll(".fakeCodeBtn").forEach(btn=>btn.onclick=()=>{
